@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学への道 第5章</title>
+<style>
+  :root {
+    --primary:#2563eb; --primary-dark:#1d4ed8;
+    --accent:#059669; --accent2:#d97706; --accent3:#7c3aed;
+    --danger:#dc2626; --bg:#eff6ff; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --yellow-hint:#fef9c3; --blank-border:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.15);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#bfdbfe;}
+  .header-sub{font-size:0.75rem;opacity:0.8;}
+  .chapter-title-bar{padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .chapter-badge{background:#bfdbfe;color:#1e3a8a;font-weight:900;font-size:0.75rem;padding:3px 10px;border-radius:20px;}
+  .chapter-title-text{font-size:1.1rem;font-weight:700;}
+  .tab-bar{display:flex;background:white;border-bottom:2px solid var(--border);overflow-x:auto;padding:0 16px;gap:4px;}
+  .tab-btn{padding:10px 16px;border:none;background:none;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit;}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab-btn:hover{color:var(--primary);}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+  .tab-content{display:none;}.tab-content.active{display:block;}
+  .section-card{background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);margin-bottom:20px;overflow:hidden;}
+  .section-header{padding:14px 20px;font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .sh-blue{background:#eff6ff;border-left:4px solid #2563eb;color:#1e40af;}
+  .sh-green{background:#ecfdf5;border-left:4px solid #059669;color:#065f46;}
+  .sh-amber{background:#fffbeb;border-left:4px solid #d97706;color:#92400e;}
+  .sh-purple{background:#f5f3ff;border-left:4px solid #7c3aed;color:#4c1d95;}
+  .sh-red{background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b;}
+  .sh-teal{background:#f0fdfa;border-left:4px solid #0d9488;color:#134e4a;}
+  .sh-indigo{background:#eef2ff;border-left:4px solid #4f46e5;color:#312e81;}
+  .section-body{padding:18px 20px;}
+  .text-block{font-size:0.92rem;line-height:1.9;margin-bottom:12px;}
+  .key-box{background:#eff6ff;border:2px solid #93c5fd;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .key-box .box-label{font-weight:800;color:#1e40af;font-size:0.82rem;margin-bottom:6px;}
+  .important-box{background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .important-box .box-label{font-weight:800;color:var(--danger);font-size:0.82rem;margin-bottom:6px;}
+  .green-box{background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .green-box .box-label{font-weight:800;color:#065f46;font-size:0.82rem;margin-bottom:6px;}
+  .amber-box{background:#fffbeb;border:2px solid #fcd34d;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .amber-box .box-label{font-weight:800;color:#92400e;font-size:0.82rem;margin-bottom:6px;}
+  .purple-box{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .purple-box .box-label{font-weight:800;color:#4c1d95;font-size:0.82rem;margin-bottom:6px;}
+  .note-block{background:#eff6ff;border-left:3px solid #2563eb;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .warn-block{background:#fff7ed;border-left:3px solid #d97706;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .chem-table{width:100%;border-collapse:collapse;font-size:0.87rem;margin:12px 0;}
+  .chem-table th{background:#1e3a8a;color:white;padding:8px 12px;text-align:center;font-weight:700;}
+  .chem-table td{padding:8px 12px;border:1px solid #bfdbfe;text-align:center;line-height:1.7;}
+  .chem-table tr:nth-child(even) td{background:#eff6ff;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr;}}
+  .step-num-badge{display:inline-flex;align-items:center;justify-content:center;background:#2563eb;color:white;border-radius:50%;width:22px;height:22px;font-size:0.72rem;font-weight:800;flex-shrink:0;margin-right:6px;}
+  .timeline{padding-left:22px;position:relative;margin:14px 0;}
+  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,#2563eb,#7c3aed);}
+  .tl-item{position:relative;margin-bottom:18px;}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:11px;height:11px;border-radius:50%;background:white;border:2.5px solid #2563eb;}
+  .tl-year{font-size:0.75rem;font-weight:800;color:#2563eb;margin-bottom:2px;}
+  .tl-event{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+  .tl-detail{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+  /* FILL */
+  .fill-text{font-size:0.92rem;line-height:2.4;}
+  .blank{display:inline-block;min-width:80px;padding:2px 8px;border-radius:4px;border-bottom:2px solid var(--blank-border);background:var(--yellow-hint);color:#92400e;font-weight:700;text-align:center;transition:all 0.3s;cursor:default;}
+  .blank.hidden{color:transparent;background:#e5e7eb;border-bottom-color:#9ca3af;}
+  .blank.revealed{background:#dcfce7;color:#166534;border-bottom-color:#059669;}
+  .btn{padding:7px 16px;border-radius:6px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.18s;font-family:inherit;}
+  .btn-primary{background:#2563eb;color:white;}.btn-primary:hover{background:#1d4ed8;}
+  .btn-amber{background:#d97706;color:white;}.btn-amber:hover{background:#b45309;}
+  .btn-gray{background:#94a3b8;color:white;}.btn-gray:hover{background:#64748b;}
+  .word-bank{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:10px 12px;background:#f1f5f9;border-radius:8px;min-height:38px;}
+  .word-bank.hidden{display:none;}
+  .word-chip{background:white;border:1.5px solid #cbd5e1;border-radius:4px;padding:2px 10px;font-weight:600;cursor:pointer;font-size:0.85rem;}
+  .word-chip:hover{background:#eff6ff;border-color:#2563eb;}
+  .progress-bar-wrap{background:#e2e8f0;border-radius:99px;height:7px;margin:8px 0 4px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:#2563eb;border-radius:99px;transition:width 0.4s;}
+  .progress-label{font-size:0.78rem;color:var(--muted);}
+  .timer-display{font-size:1.1rem;font-weight:800;color:#2563eb;font-variant-numeric:tabular-nums;}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .score-board{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;border-radius:10px;padding:14px 18px;margin-top:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .score-item{text-align:center;}.score-num{font-size:1.6rem;font-weight:900;}.score-sub{font-size:0.72rem;opacity:0.8;}
+  .grade-badge{font-size:2rem;font-weight:900;padding:6px 16px;border-radius:8px;margin-left:auto;}
+  .grade-A{background:#bfdbfe;color:#1e3a8a;}.grade-B{background:#93c5fd;color:#1e3a8a;}.grade-C{background:#94a3b8;color:white;}
+  /* QUIZ */
+  .quiz-card{border:2px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;}
+  .quiz-q{font-weight:700;font-size:0.9rem;margin-bottom:12px;line-height:1.7;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:9px 14px;border:2px solid var(--border);border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all 0.15s;background:white;font-family:inherit;text-align:left;}
+  .quiz-opt:hover{border-color:#2563eb;background:#eff6ff;}
+  .quiz-opt.correct{background:#dcfce7;border-color:#059669;color:#166534;font-weight:700;}
+  .quiz-opt.wrong{background:#fef2f2;border-color:#dc2626;color:#dc2626;}
+  .quiz-feedback{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.85rem;display:none;font-weight:600;line-height:1.8;}
+  .quiz-feedback.show{display:block;}.quiz-feedback.ok{background:#dcfce7;color:#166534;}.quiz-feedback.ng{background:#fef2f2;color:#dc2626;}
+  /* フラッシュカード */
+  .fc-wrap{perspective:900px;margin:10px 0;}
+  .fc-inner{position:relative;min-height:110px;transform-style:preserve-3d;transition:transform 0.4s ease;cursor:pointer;}
+  .fc-inner.flipped{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;background:white;border:2px solid var(--border);border-radius:10px;padding:16px 18px 36px;min-height:110px;}
+  .fc-back-face{transform:rotateY(180deg);background:#eff6ff;border-color:#93c5fd;}
+  .fc-tag{font-size:0.75rem;color:var(--muted);margin-bottom:6px;}
+  .fc-q{font-size:0.95rem;font-weight:700;line-height:1.6;}
+  .fc-a{font-size:0.88rem;color:#1e3a8a;line-height:1.8;}
+  .fc-hint{position:absolute;bottom:10px;right:14px;font-size:0.72rem;color:var(--muted);}
+  .fc-nav{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .fc-nav-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:0.82rem;cursor:pointer;font-family:inherit;}
+  .fc-nav-btn:hover{background:#eff6ff;}
+  .fc-counter{flex:1;text-align:center;font-size:0.8rem;color:var(--muted);}
+  .fc-progress{height:5px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden;}
+  .fc-bar{height:100%;background:#2563eb;border-radius:99px;transition:width 0.3s;}
+  .fc-speed-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .fc-speed-lbl{font-size:0.78rem;color:var(--muted);}
+  .fc-speed-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted);}
+  .fc-speed-btn.active{background:#eff6ff;border-color:#2563eb;color:#1e3a8a;}
+  .fc-play-btn{background:#2563eb;color:white;border:none;border-radius:6px;padding:4px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .fc-play-btn.stop{background:#dc2626;}
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-out forwards;pointer-events:none;z-index:9999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+  .chapter-nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .ch-nav-btn{padding:8px 18px;border-radius:8px;border:2px solid #2563eb;background:white;color:#1e3a8a;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:all .2s;}
+  .ch-nav-btn:hover{background:#eff6ff;}
+  .ch-nav-btn.primary{background:#2563eb;color:white;}
+  .ch-nav-btn.primary:hover{background:#1d4ed8;}
+  /* 確率雲アニメ */
+  .prob-cloud{position:relative;background:#0f172a;border-radius:12px;height:180px;overflow:hidden;margin:12px 0;}
+  .cloud-dot{position:absolute;border-radius:50%;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 量子力学への道</div>
+  </div>
+  <div class="chapter-title-bar">
+    <span class="chapter-badge">第5章</span>
+    <span class="chapter-title-text">シュレーディンガーの波動方程式 ／ 電子の波とは何か</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('learn',event)">📖 学習</button>
+  <button class="tab-btn" onclick="showTab('sim',event)">🎲 確率雲シミュ</button>
+  <button class="tab-btn" onclick="showTab('fill',event)">✏️ 穴埋め</button>
+  <button class="tab-btn" onclick="showTab('quiz',event)">🔬 確認テスト</button>
+  <button class="tab-btn" onclick="showTab('flash',event)">🃏 フラッシュカード</button>
+</div>
+
+<main>
+
+<!-- ========== LEARN ========== -->
+<div id="tab-learn" class="tab-content active">
+
+  <!-- 前章の復習 -->
+  <div class="section-card">
+    <div class="section-header sh-blue">🔁 前章の復習——ここから始まる</div>
+    <div class="section-body">
+      <div class="text-block">第4章ではド・ブロイが「すべての粒子は波の性質を持つ」ことを示しました。電子は波として結晶で回折することが実験で確認されました。しかしここで大きな疑問が生まれます。</div>
+      <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:10px;padding:14px 18px;color:white;">
+        <div style="font-weight:800;font-size:0.95rem;margin-bottom:10px;text-align:center;">❓ 根本的な疑問</div>
+        <div style="font-size:0.92rem;line-height:2.1;text-align:center;">
+          「電子の波とは<strong style="color:#bfdbfe;font-size:1.05rem;">いったい何の波</strong>なのか？」<br>
+          <span style="font-size:0.85rem;opacity:0.9;">水の波は水分子の振動。音の波は空気の振動。<br>では電子の波は——何が振動しているのか？</span>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:10px;padding:14px 18px;color:white;margin-top:12px;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第5章で学ぶこと</div>
+        <div style="font-size:0.88rem;line-height:2.1;">
+          🌊 シュレーディンガーが波動方程式を導いた（1926年）<br>
+          ψ（プサイ）波動関数とは何か<br>
+          🎲 ボルンの確率解釈——ψ² = 電子がいる確率<br>
+          ☁️ 電子軌道は「確率の雲」である<br>
+          🐱 シュレーディンガーの猫——観測問題の核心
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. シュレーディンガーとは -->
+  <div class="section-card">
+    <div class="section-header sh-indigo">👨‍🔬 1. シュレーディンガー——波動方程式の誕生</div>
+    <div class="section-body">
+      <div style="background:#eef2ff;border:2px solid #a5b4fc;border-radius:10px;padding:14px 18px;margin-bottom:14px;">
+        <div style="font-weight:800;color:#312e81;font-size:0.88rem;margin-bottom:8px;">👨‍🔬 エルヴィン・シュレーディンガー（Erwin Schrödinger）</div>
+        <div class="two-col">
+          <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+            生涯：1887〜1961年（オーストリア）<br>
+            ド・ブロイの物質波論文を読み「ド・ブロイ波を記述する方程式があるはずだ」と考えた。<br>
+            <strong>1926年、わずか数週間で波動方程式を導出。</strong>
+          </div>
+          <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+            当時38歳。クリスマス休暇中にアルプスの山荘にこもり、集中して方程式を完成させたという伝説がある。<br>
+            1933年、<strong>ノーベル物理学賞を受賞</strong>（ディラックと共同）。
+          </div>
+        </div>
+      </div>
+
+      <div class="text-block">シュレーディンガーはド・ブロイの物質波の発想を受け取り、「この波を方程式として書けないか？」と考えました。</div>
+
+      <div style="background:#1e293b;border-radius:10px;padding:16px 20px;margin:12px 0;text-align:center;">
+        <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:8px;">シュレーディンガー方程式（時間依存形）</div>
+        <div style="font-size:1.3rem;font-weight:900;color:#bfdbfe;font-family:'Courier New',monospace;letter-spacing:2px;margin-bottom:8px;">
+          iℏ ∂ψ/∂t = Ĥψ
+        </div>
+        <div style="font-size:0.78rem;color:#94a3b8;line-height:2;">
+          i = 虚数単位　　ℏ = h/2π（換算プランク定数）<br>
+          ψ（プサイ）= 波動関数　　Ĥ = ハミルトニアン（エネルギー演算子）
+        </div>
+      </div>
+
+      <div class="warn-block">
+        ⚡ 式の形を理解する必要はまだありません。大切なのは「ψ（波動関数）という量が、電子の状態をすべて記述する」ということです。
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 波動関数ψとは -->
+  <div class="section-card">
+    <div class="section-header sh-blue">🌊 2. 波動関数 ψ（プサイ）とは何か</div>
+    <div class="section-body">
+      <div class="text-block">シュレーディンガー方程式の解として得られる ψ（プサイ）——これが「電子の波」の正体です。しかし ψ そのものは直接「観測できる量」ではありません。</div>
+
+      <!-- ψの説明 -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
+        <div style="background:#eff6ff;border-radius:8px;padding:12px 16px;border-left:3px solid #2563eb;">
+          <div style="font-weight:800;color:#1e40af;font-size:0.85rem;margin-bottom:4px;">📌 ψ は「複素数」の値を持つ</div>
+          <div style="font-size:0.83rem;line-height:1.8;">実数だけでなく虚数を含む複素数。そのまま「物理的な意味」を読み取れない。実験で直接測れない量。</div>
+        </div>
+        <div style="background:#eff6ff;border-radius:8px;padding:12px 16px;border-left:3px solid #2563eb;">
+          <div style="font-weight:800;color:#1e40af;font-size:0.85rem;margin-bottom:4px;">📌 ψ²（ψの二乗の絶対値）が「確率」を表す</div>
+          <div style="font-size:0.83rem;line-height:1.8;">|ψ|² が、その場所に電子が見つかる「確率の密度」を表す。これがボルンの確率解釈（次節で詳しく）。</div>
+        </div>
+        <div style="background:#eff6ff;border-radius:8px;padding:12px 16px;border-left:3px solid #2563eb;">
+          <div style="font-weight:800;color:#1e40af;font-size:0.85rem;margin-bottom:4px;">📌 ψ はすべての情報を含む</div>
+          <div style="font-size:0.83rem;line-height:1.8;">エネルギー・運動量・位置などすべての物理量は、ψ から計算できる。ψ が「電子の完全な記述」である。</div>
+        </div>
+      </div>
+
+      <!-- たとえ話 -->
+      <div class="amber-box">
+        <div class="box-label">🗺️ たとえ話：ψ は「天気予報の確率マップ」</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          明日の雨の降る場所を「確率マップ」として表す——関東60%、東北40%……<br>
+          ψ も同じ。「電子がここにいる確率60%、あそこにいる確率40%……」という<strong>確率の分布マップ</strong>です。<br>
+          実際に観測すると確率に従って「どこか1か所」に電子が現れます。
+        </div>
+      </div>
+
+      <!-- クイック確認 -->
+      <div style="margin-top:14px;background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;overflow:hidden;">
+        <div style="background:#2563eb;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;">波動関数 ψ の二乗（|ψ|²）は何を表すか？</div>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="q_psi_opts">
+            <button onclick="qAns('psi','電子のエネルギー','電子が見つかる確率の密度')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子のエネルギー</button>
+            <button onclick="qAns('psi','電子が見つかる確率の密度','電子が見つかる確率の密度')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子が見つかる確率の密度</button>
+            <button onclick="qAns('psi','電子の速度','電子が見つかる確率の密度')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子の速度</button>
+            <button onclick="qAns('psi','電子の電荷','電子が見つかる確率の密度')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子の電荷</button>
+          </div>
+          <div id="q_psi_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ボルンの確率解釈 -->
+  <div class="section-card">
+    <div class="section-header sh-green">🎲 3. ボルンの確率解釈——「神はサイコロを振る」</div>
+    <div class="section-body">
+      <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;padding:14px 18px;margin-bottom:14px;">
+        <div style="font-weight:800;color:#065f46;font-size:0.88rem;margin-bottom:6px;">👨‍🔬 マックス・ボルン（Max Born）</div>
+        <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+          1882〜1970年（ドイツ）。シュレーディンガーの波動関数 ψ の物理的意味を解釈した。<br>
+          「ψ² は電子が見つかる確率の密度だ」——この解釈が量子力学の標準解釈（コペンハーゲン解釈）の核心。<br>
+          <strong>1954年ノーベル物理学賞受賞。</strong>
+        </div>
+      </div>
+
+      <div class="important-box">
+        <div class="box-label">🎲 ボルンの確率解釈（1926年）</div>
+        <div style="font-size:0.92rem;line-height:2.2;text-align:center;padding:6px 0;">
+          「<strong>|ψ(x)|²</strong> は、位置 x に電子が<br>
+          <strong style="color:#dc2626;font-size:1.05rem;">見つかる確率の密度</strong>を表す」
+        </div>
+      </div>
+
+      <!-- 重ね合わせの状態 -->
+      <div style="font-weight:800;font-size:0.88rem;margin:14px 0 8px;">🌀 観測前の電子——「重ね合わせの状態」</div>
+
+      <div class="two-col">
+        <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#dc2626;font-size:0.85rem;margin-bottom:6px;">❓ 観測する前</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            電子は「ここにいる」という確定した位置を持たない。<br>
+            複数の場所に<strong>同時に存在する</strong>（重ね合わせ）。<br>
+            ψ が空間全体に広がっている。
+          </div>
+        </div>
+        <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#065f46;font-size:0.85rem;margin-bottom:6px;">✅ 観測した瞬間</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            電子は「1か所」に確定する（<strong>波束の収縮</strong>）。<br>
+            どこに現れるかは確率的——|ψ|² の大きい場所ほど現れやすい。<br>
+            ψ が一点に「収縮」する。
+          </div>
+        </div>
+      </div>
+
+      <!-- 骰子のたとえ -->
+      <div class="amber-box" style="margin-top:8px;">
+        <div class="box-label">🎲 サイコロのたとえ</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          サイコロを投げる前——1〜6のすべての目が「重ね合わせ状態」にある（ψ に相当）。<br>
+          サイコロを見た瞬間——「4」という確定した値に収縮する（観測＝波束の収縮）。<br>
+          しかし量子力学が違うのは、「4が出る理由」は<strong>確率以外に説明できない</strong>という点です。<br>
+          これを「神はサイコロを振る」と表現しました。アインシュタインはこれを最後まで受け入れませんでした。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 確率の雲（電子軌道） -->
+  <div class="section-card">
+    <div class="section-header sh-purple">☁️ 4. 電子軌道は「確率の雲」——水素原子の波動関数</div>
+    <div class="section-body">
+      <div class="text-block">シュレーディンガー方程式を水素原子に適用すると、電子のいる場所が「軌道」ではなく<strong>「確率の雲（電子雲）」</strong>として得られます。</div>
+
+      <!-- 電子雲の図 -->
+      <div style="background:#1e293b;border-radius:12px;padding:16px 20px;margin:12px 0;">
+        <div style="color:#94a3b8;font-size:0.78rem;margin-bottom:10px;font-weight:700;">水素原子の電子雲（s軌道とp軌道）</div>
+        <svg width="100%" viewBox="0 0 560 230" style="display:block;">
+          <defs>
+            <radialGradient id="sOrb" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.05"/>
+            </radialGradient>
+            <radialGradient id="pOrb1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.9"/>
+              <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#4c1d95" stop-opacity="0.05"/>
+            </radialGradient>
+            <radialGradient id="pOrb2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.9"/>
+              <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#4c1d95" stop-opacity="0.05"/>
+            </radialGradient>
+          </defs>
+
+          <!-- s軌道（球形）：中央y=100に配置 -->
+          <circle cx="100" cy="100" r="72" fill="url(#sOrb)"/>
+          <circle cx="100" cy="100" r="4" fill="#fbbf24"/>
+          <text x="100" y="105" text-anchor="middle" font-size="8" fill="#fbbf24">核</text>
+          <!-- ラベルを図の下に余白をとって配置 -->
+          <text x="100" y="190" text-anchor="middle" font-size="12" fill="#60a5fa" font-weight="700">1s 軌道（球形）</text>
+          <text x="100" y="208" text-anchor="middle" font-size="10" fill="#94a3b8">どの方向も均等</text>
+
+          <!-- p軌道（ダンベル型）：中央y=100に配置 -->
+          <ellipse cx="290" cy="58" rx="32" ry="50" fill="url(#pOrb1)" opacity="0.9"/>
+          <ellipse cx="290" cy="142" rx="32" ry="50" fill="url(#pOrb2)" opacity="0.9"/>
+          <circle cx="290" cy="100" r="4" fill="#fbbf24"/>
+          <text x="290" y="105" text-anchor="middle" font-size="8" fill="#fbbf24">核</text>
+          <!-- ラベルをs軌道と同じy座標に -->
+          <text x="290" y="190" text-anchor="middle" font-size="12" fill="#a78bfa" font-weight="700">2p 軌道（ダンベル型）</text>
+          <text x="290" y="208" text-anchor="middle" font-size="10" fill="#94a3b8">上下に偏る</text>
+
+          <!-- 凡例：右側に余裕を持たせて配置 -->
+          <rect x="395" y="38" width="155" height="118" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+          <text x="472" y="57" text-anchor="middle" font-size="11" fill="#94a3b8" font-weight="700">凡例</text>
+          <circle cx="413" cy="76" r="7" fill="#60a5fa" opacity="0.8"/>
+          <text x="426" y="80" font-size="10" fill="#94a3b8">濃い＝電子がいやすい</text>
+          <circle cx="413" cy="100" r="7" fill="#1d4ed8" opacity="0.2"/>
+          <text x="426" y="104" font-size="10" fill="#94a3b8">薄い＝電子が少ない</text>
+          <circle cx="413" cy="122" r="5" fill="#fbbf24"/>
+          <text x="426" y="126" font-size="10" fill="#fbbf24">● ＝ 原子核</text>
+          <text x="472" y="148" text-anchor="middle" font-size="10" fill="#64748b">雲の濃さ＝|ψ|²</text>
+        </svg>
+      </div>
+
+      <div class="key-box">
+        <div class="box-label">🔑 ボーアモデルとの決定的な違い</div>
+        <div style="font-size:0.88rem;line-height:2.2;">
+          <strong>ボーアの原子模型：</strong> 電子は決まった「軌道（円）」を回っている<br>
+          <strong>シュレーディンガーの量子力学：</strong> 電子は確率的に「雲」として分布している<br><br>
+          「軌道」という言葉は残っていますが、現代的な意味では<strong>「電子が見つかりやすい領域」</strong>を指します。電子は「ここを回っている」ではなく「ここにいる確率が高い」のです。
+        </div>
+      </div>
+
+      <table class="chem-table">
+        <thead><tr><th>軌道の種類</th><th>形</th><th>電子数（最大）</th><th>たとえ</th></tr></thead>
+        <tbody>
+          <tr><td><strong>s軌道</strong></td><td>球形</td><td>2個</td><td>バレーボール</td></tr>
+          <tr><td><strong>p軌道</strong></td><td>ダンベル形（3方向）</td><td>6個</td><td>3方向のダンベル</td></tr>
+          <tr><td><strong>d軌道</strong></td><td>複雑な花形</td><td>10個</td><td>四つ葉のクローバー</td></tr>
+          <tr><td><strong>f軌道</strong></td><td>さらに複雑</td><td>14個</td><td>複雑な星形</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 5. シュレーディンガーの猫 -->
+  <div class="section-card">
+    <div class="section-header sh-red">🐱 5. シュレーディンガーの猫——観測問題の核心</div>
+    <div class="section-body">
+      <div class="text-block">「観測するまで状態が確定しない」という量子力学の主張を日常スケールに拡大すると、どんな矛盾が起きるか——シュレーディンガーはこれを示すために有名な思考実験を考えました。</div>
+
+      <!-- 思考実験の説明 -->
+      <div style="background:#1e293b;border-radius:12px;padding:16px 20px;margin:12px 0;">
+        <div style="color:#fbbf24;font-size:0.88rem;font-weight:800;margin-bottom:12px;">🐱 シュレーディンガーの猫（1935年）</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.83rem;line-height:1.9;">
+          <div style="background:#334155;border-radius:6px;padding:10px 12px;">
+            <span style="color:#94a3b8;">箱の中に：</span><span style="color:#e2e8f0;">猫 + 放射性原子1個 + ガイガーカウンター + 毒ガス装置</span>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:10px 12px;">
+            <span style="color:#94a3b8;">仕組み：</span><span style="color:#e2e8f0;">放射性原子が1時間以内に崩壊すると毒ガスが出て猫が死ぬ。崩壊しなければ猫は生きている。</span>
+          </div>
+          <div style="background:#7f1d1d;border-radius:6px;padding:10px 12px;border:1px solid #fca5a5;">
+            <span style="color:#fca5a5;font-weight:700;">量子力学の主張：</span><span style="color:#fef2f2;">原子の崩壊は確率的。観測するまで「崩壊した状態」と「崩壊していない状態」が重ね合わさっている。つまり猫も「生きている状態」と「死んでいる状態」の重ね合わせ！？</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 図解 -->
+      <svg width="100%" viewBox="0 0 500 120" style="display:block;background:#f8fafc;border-radius:8px;margin:8px 0;">
+        <defs>
+          <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#64748b" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <!-- 箱（閉） -->
+        <rect x="10" y="20" width="120" height="80" rx="6" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <text x="70" y="56" text-anchor="middle" font-size="10" fill="#94a3b8">箱（閉）</text>
+        <text x="70" y="72" text-anchor="middle" font-size="18">🐱</text>
+        <text x="70" y="92" text-anchor="middle" font-size="9" fill="#fbbf24">生？死？</text>
+        <!-- 矢印 -->
+        <line x1="135" y1="60" x2="195" y2="60" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrB)"/>
+        <text x="165" y="52" text-anchor="middle" font-size="9" fill="#64748b">観測</text>
+        <text x="165" y="63" text-anchor="middle" font-size="9" fill="#64748b">（箱を開ける）</text>
+        <!-- 分岐 -->
+        <line x1="200" y1="60" x2="230" y2="35" stroke="#059669" stroke-width="1.5"/>
+        <line x1="200" y1="60" x2="230" y2="85" stroke="#dc2626" stroke-width="1.5"/>
+        <!-- 結果1：生 -->
+        <rect x="232" y="16" width="110" height="38" rx="6" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+        <text x="287" y="32" text-anchor="middle" font-size="10" fill="#065f46" font-weight="700">確率50%</text>
+        <text x="287" y="47" text-anchor="middle" font-size="14">😸 生きている</text>
+        <!-- 結果2：死 -->
+        <rect x="232" y="66" width="110" height="38" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="287" y="82" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="700">確率50%</text>
+        <text x="287" y="97" text-anchor="middle" font-size="14">😿 死んでいる</text>
+        <!-- 重ね合わせラベル -->
+        <rect x="355" y="30" width="135" height="50" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+        <text x="422" y="48" text-anchor="middle" font-size="9" fill="#92400e" font-weight="700">観測前は両方が</text>
+        <text x="422" y="62" text-anchor="middle" font-size="9" fill="#92400e" font-weight="700">同時に「存在」!?</text>
+      </svg>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
+        <div style="background:#fef2f2;border-radius:8px;padding:10px 14px;border-left:3px solid #dc2626;">
+          <div style="font-size:0.85rem;font-weight:800;color:#991b1b;margin-bottom:4px;">🐱 シュレーディンガーの意図</div>
+          <div style="font-size:0.83rem;line-height:1.8;">これは量子力学の「コペンハーゲン解釈（観測するまで状態は確定しない）」を批判するための思考実験でした。「原子レベルの話なら重ね合わせもわかる。でも猫まで重ね合わせになるのはおかしいだろう」という主張。</div>
+        </div>
+        <div style="background:#eff6ff;border-radius:8px;padding:10px 14px;border-left:3px solid #2563eb;">
+          <div style="font-size:0.85rem;font-weight:800;color:#1e40af;margin-bottom:4px;">🔬 現代の解釈</div>
+          <div style="font-size:0.83rem;line-height:1.8;">「量子の重ね合わせはなぜ日常スケールで見えないのか」は<strong>デコヒーレンス</strong>という概念で説明される。巨大な物体は周囲と相互作用してすぐに「量子性」が失われるため、猫は観測前からほぼ確定的な状態にある。</div>
+        </div>
+      </div>
+
+      <!-- 深掘りコラム -->
+      <div style="margin-top:14px;">
+        <button onclick="toggleDeep('cat')" id="catBtn" style="width:100%;padding:12px 16px;background:linear-gradient(135deg,#991b1b,#dc2626);color:white;border:none;border-radius:10px;font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;">
+          <span>🔬 深掘り：「観測」とは何か——量子力学の最大の謎</span>
+          <span id="catArrow" style="font-size:1.1rem;transition:transform 0.3s;">▼</span>
+        </button>
+        <div id="catBody" style="display:none;background:#fef2f2;border:2px solid #fca5a5;border-radius:0 0 10px 10px;padding:18px 20px;font-size:0.88rem;line-height:2;">
+          <div style="font-weight:800;color:#991b1b;margin-bottom:12px;">「観測」は何かを変えてしまうのか？</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #dc2626;">
+              <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;">解釈1：コペンハーゲン解釈（主流）</div>
+              <div style="font-size:0.83rem;line-height:1.8;">観測する前、電子に確定した位置はない。観測という行為が「重ね合わせを1つの状態に確定させる」（波束の収縮）。</div>
+            </div>
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #7c3aed;">
+              <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;">解釈2：多世界解釈（エヴェレット、1957年）</div>
+              <div style="font-size:0.83rem;line-height:1.8;">波束は収縮しない。観測するたびに世界が分岐する——電子が「ここ」に見つかった世界と「あそこ」に見つかった世界が平行して存在する。</div>
+            </div>
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #059669;">
+              <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;">解釈3：デコヒーレンス理論（現代）</div>
+              <div style="font-size:0.83rem;line-height:1.8;">巨大な物体は周囲の環境と相互作用して「量子性（コヒーレンス）」が急速に失われる。猫は観測前からほぼ古典的な状態にある。</div>
+            </div>
+          </div>
+          <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;border-radius:8px;padding:12px 14px;font-size:0.83rem;line-height:1.9;">
+            🔑 「量子力学の解釈問題」は100年近く経った今も決着していません。計算結果は一致するのに、「それが何を意味するか」については物理学者でも意見が分かれます。これが量子力学の哲学的な深さです。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 水素原子のエネルギー準位 -->
+  <div class="section-card">
+    <div class="section-header sh-indigo">⚡ 6. シュレーディンガー方程式の成果——エネルギー準位</div>
+    <div class="section-body">
+      <div class="text-block">シュレーディンガー方程式を水素原子に解くと、エネルギーが「飛び飛び（量子化）」になることが<strong>自然に</strong>導かれます。</div>
+
+      <div style="background:#1e293b;border-radius:10px;padding:16px 20px;margin:12px 0;text-align:center;">
+        <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:8px;">水素原子のエネルギー準位（解析解）</div>
+        <div style="font-size:1.1rem;font-weight:900;color:#bfdbfe;font-family:'Courier New',monospace;margin-bottom:8px;">
+          En = -13.6 / n² [eV]
+        </div>
+        <div style="font-size:0.78rem;color:#94a3b8;line-height:2;">
+          n = 1, 2, 3… （主量子数）<br>
+          n=1：-13.6 eV（最安定・基底状態）<br>
+          n=2：-3.4 eV　　n=3：-1.5 eV　　n=∞：0 eV（電子が飛び去る）
+        </div>
+      </div>
+
+      <!-- エネルギー準位図SVG -->
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin:12px 0;">
+        <div style="font-size:0.78rem;color:#64748b;margin-bottom:8px;font-weight:700;">エネルギー準位図</div>
+        <svg width="100%" viewBox="0 0 400 220" style="display:block;">
+          <defs>
+            <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="#64748b" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <!-- 縦軸 -->
+          <line x1="80" y1="10" x2="80" y2="210" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrE)"/>
+          <text x="70" y="120" text-anchor="middle" font-size="9" fill="#64748b" transform="rotate(-90,70,120)">エネルギー（eV）</text>
+
+          <!-- 連続領域（電離） -->
+          <rect x="85" y="10" width="220" height="18" rx="2" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+          <text x="195" y="23" text-anchor="middle" font-size="9" fill="#94a3b8">連続領域（電離）n = ∞　　0 eV</text>
+
+          <!-- n=4 -->
+          <line x1="85" y1="52" x2="220" y2="52" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="76" y="56" text-anchor="end" font-size="9" fill="#7c3aed">n=4</text>
+          <text x="225" y="56" font-size="9" fill="#7c3aed">-0.85 eV</text>
+
+          <!-- n=3 -->
+          <line x1="85" y1="78" x2="220" y2="78" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="76" y="82" text-anchor="end" font-size="9" fill="#2563eb">n=3</text>
+          <text x="225" y="82" font-size="9" fill="#2563eb">-1.5 eV</text>
+
+          <!-- n=2 -->
+          <line x1="85" y1="118" x2="220" y2="118" stroke="#059669" stroke-width="2"/>
+          <text x="76" y="122" text-anchor="end" font-size="9" fill="#059669">n=2</text>
+          <text x="225" y="122" font-size="9" fill="#059669">-3.4 eV</text>
+
+          <!-- n=1（基底状態） -->
+          <line x1="85" y1="195" x2="220" y2="195" stroke="#dc2626" stroke-width="2.5"/>
+          <text x="76" y="199" text-anchor="end" font-size="9" fill="#dc2626">n=1</text>
+          <text x="225" y="199" font-size="9" fill="#dc2626">-13.6 eV</text>
+          <rect x="222" y="187" width="58" height="14" rx="3" fill="#fef2f2"/>
+          <text x="251" y="198" text-anchor="middle" font-size="8" fill="#dc2626">基底状態</text>
+
+          <!-- 遷移矢印（n=3→n=2：可視光） -->
+          <line x1="310" y1="78" x2="310" y2="118" stroke="#f97316" stroke-width="2" marker-end="url(#arrE)"/>
+          <text x="340" y="102" text-anchor="middle" font-size="8" fill="#f97316">可視光放出</text>
+          <text x="340" y="113" text-anchor="middle" font-size="8" fill="#f97316">（赤色）</text>
+
+          <!-- 遷移矢印（n=2→n=1：紫外線） -->
+          <line x1="360" y1="118" x2="360" y2="195" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrE)"/>
+          <text x="390" y="162" text-anchor="middle" font-size="8" fill="#7c3aed">紫外線放出</text>
+        </svg>
+      </div>
+
+      <div class="green-box">
+        <div class="box-label">🌟 ボーアモデルとの比較</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          エネルギー準位の数値はボーアの式と<strong>完全に一致</strong>します。ただしシュレーディンガーの方程式は「なぜそうなるか」を<strong>仮定なしに自然に導きます</strong>。<br>
+          さらに、ボーアが説明できなかった多電子原子・分子の性質も、波動方程式で（近似的に）計算できます。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. まとめ -->
+  <div class="section-card">
+    <div class="section-header sh-blue">✅ 7. 第5章のまとめ</div>
+    <div class="section-body">
+      <div class="timeline">
+        <div class="tl-item">
+          <p class="tl-year">問い</p>
+          <p class="tl-event">「ド・ブロイ波を方程式で記述できないか？」</p>
+          <p class="tl-detail">第4章のド・ブロイ仮説をシュレーディンガーが受け取り、波動方程式の構築へ。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1926年</p>
+          <p class="tl-event">シュレーディンガー、波動方程式を発表</p>
+          <p class="tl-detail">iℏ∂ψ/∂t = Ĥψ。電子の状態を波動関数 ψ で記述。水素原子のエネルギー準位を仮定なしに導出。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1926年</p>
+          <p class="tl-event">ボルンが確率解釈を提唱</p>
+          <p class="tl-detail">|ψ|² = 電子が見つかる確率の密度。観測前は重ね合わせ、観測で1か所に確定（波束の収縮）。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">結果</p>
+          <p class="tl-event">電子軌道は「確率の雲（電子雲）」</p>
+          <p class="tl-detail">s軌道（球形）・p軌道（ダンベル型）など。「電子がここにいる確率が高い領域」がわかる。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1935年</p>
+          <p class="tl-event">シュレーディンガーの猫——観測問題を提示</p>
+          <p class="tl-detail">「観測するまで状態が確定しない」という量子力学の主張に対する批判的思考実験。100年後の今も解釈論争は続く。</p>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:10px;padding:14px 18px;color:white;margin-top:4px;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第6章への問い</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          「電子の位置と速度を同時に正確に知ることはできるのか？」<br>
+          ハイゼンベルクは「それは原理的に不可能だ」と示しました。<br>
+          <strong style="color:#bfdbfe;">次章は量子力学最大の衝撃——「不確定性原理」へ。</strong>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <button class="ch-nav-btn" onclick="alert('quantum_ch4.htmlを開いてください')">← 第4章に戻る</button>
+        <button class="ch-nav-btn primary" onclick="alert('第6章は準備中です')">第6章へ進む →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-learn -->
+
+
+<!-- ========== SIMULATOR ========== -->
+<div id="tab-sim" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-purple">🎲 確率雲シミュレーター</div>
+    <div class="section-body">
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;line-height:1.8;">
+        「観測」ボタンを押すたびに電子が1か所に現れます。何度も繰り返すと|ψ|²の分布（確率の雲）が現れてきます。
+      </div>
+
+      <div style="background:#f0f4ff;border:2px solid #93c5fd;border-radius:10px;padding:14px;margin-bottom:14px;">
+        <div style="font-weight:800;font-size:0.88rem;color:#1e40af;margin-bottom:10px;">⚙️ 軌道を選ぶ</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button onclick="setOrb('1s')" id="btn1s" style="padding:7px 16px;border-radius:6px;border:2px solid #2563eb;background:#2563eb;color:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">1s 軌道（球形）</button>
+          <button onclick="setOrb('2p')" id="btn2p" style="padding:7px 16px;border-radius:6px;border:2px solid #e2e8f0;background:white;color:#64748b;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">2p 軌道（ダンベル）</button>
+          <button onclick="setOrb('3d')" id="btn3d" style="padding:7px 16px;border-radius:6px;border:2px solid #e2e8f0;background:white;color:#64748b;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">3d 軌道（花形）</button>
+        </div>
+      </div>
+
+      <div class="prob-cloud" id="probCloud">
+        <canvas id="cloudCanvas" style="width:100%;height:100%;"></canvas>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;">
+        <button onclick="observeOnce()" style="background:#2563eb;color:white;border:none;border-radius:8px;padding:10px 20px;font-size:0.88rem;font-weight:800;cursor:pointer;font-family:inherit;">👁️ 1回観測</button>
+        <button onclick="observeMany()" style="background:#7c3aed;color:white;border:none;border-radius:8px;padding:10px 20px;font-size:0.88rem;font-weight:800;cursor:pointer;font-family:inherit;">⚡ 100回観測</button>
+        <button onclick="clearCloud()" style="background:white;color:#64748b;border:2px solid #e2e8f0;border-radius:8px;padding:10px 20px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:inherit;">↺ リセット</button>
+        <span style="font-size:0.82rem;color:var(--muted);">観測回数：<strong id="obsCount">0</strong> 回</span>
+      </div>
+
+      <div style="margin-top:12px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:0.83rem;line-height:1.85;">
+        💡 少ない観測回数では点がバラバラに見えますが、100回・1000回と増やすうちに<strong>|ψ|²の分布（確率の雲）が浮かび上がります</strong>。これが「波動関数の確率解釈」の意味です。
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FILL ========== -->
+<div id="tab-fill" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-amber">✏️ 穴埋めチャレンジ</div>
+    <div class="section-body">
+      <div class="timer-row">
+        <span class="timer-display" id="timerDisp">00:00</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnStart" onclick="startChallenge()">▶ スタート</button>
+          <button class="btn btn-amber" id="btnHint" onclick="showHint()" style="display:none;">💡 ヒント</button>
+          <button class="btn btn-gray" id="btnReset" onclick="resetChallenge()" style="display:none;">↺ リセット</button>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 10 正解</div>
+      <div class="word-bank hidden" id="wordBank"></div>
+
+      <div class="fill-text" id="fillText" style="margin-top:16px;line-height:3.2;">
+        1926年、<span class="blank" data-ans="シュレーディンガー">シュレーディンガー</span>はド・ブロイの物質波を方程式として記述し、
+        「<span class="blank" data-ans="波動方程式">波動方程式</span>」を発表した。<br><br>
+
+        この方程式の解として得られる量 <span class="blank" data-ans="ψ（プサイ）">ψ（プサイ）</span> を「波動関数」という。
+        波動関数の二乗 |ψ|² は電子が見つかる「<span class="blank" data-ans="確率">確率</span>」の密度を表す。
+        この解釈を提唱したのは<span class="blank" data-ans="ボルン">ボルン</span>である。<br><br>
+
+        観測する前、電子は複数の状態が同時に存在する「<span class="blank" data-ans="重ね合わせ">重ね合わせ</span>」の状態にある。
+        観測した瞬間、波動関数が1か所に収縮することを「<span class="blank" data-ans="波束の収縮">波束の収縮</span>」という。<br><br>
+
+        シュレーディンガーが考案した「<span class="blank" data-ans="シュレーディンガーの猫">シュレーディンガーの猫</span>」という思考実験は、
+        量子力学の「<span class="blank" data-ans="観測">観測</span>問題」を日常スケールで示したものである。<br><br>
+
+        電子の軌道は確定した円ではなく、確率的な「<span class="blank" data-ans="電子雲">電子雲</span>」として記述される。
+      </div>
+
+      <div class="score-board" id="scoreBoard" style="display:none;">
+        <div class="score-item"><div class="score-num" id="scoreCorrect">0</div><div class="score-sub">正解</div></div>
+        <div class="score-item"><div class="score-num" id="scoreMiss">0</div><div class="score-sub">ミス</div></div>
+        <div class="score-item"><div class="score-num" id="scoreTime">0:00</div><div class="score-sub">タイム</div></div>
+        <div class="grade-badge grade-A" id="gradeBadge">A</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== QUIZ ========== -->
+<div id="tab-quiz" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-blue">🔬 確認テスト（全6問）</div>
+    <div class="section-body">
+      <div id="quizContainer"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-gray" onclick="resetQuiz()">↺ もう一度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FLASH CARD ========== -->
+<div id="tab-flash" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-indigo">🃏 フラッシュカード（全8枚）</div>
+    <div class="section-body">
+      <div class="fc-speed-row">
+        <span class="fc-speed-lbl">自動めくり：</span>
+        <button class="fc-speed-btn active" id="fcBtn0" onclick="setFcSpeed(0)">手動</button>
+        <button class="fc-speed-btn" id="fcBtn1" onclick="setFcSpeed(1)">1秒</button>
+        <button class="fc-speed-btn" id="fcBtn2" onclick="setFcSpeed(2)">2秒</button>
+        <button class="fc-speed-btn" id="fcBtn3" onclick="setFcSpeed(3)">3秒</button>
+        <button class="fc-play-btn" id="fcPlayBtn" onclick="toggleFcAuto()">▶ 再生</button>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc-inner" id="fcInner" onclick="flipFc()">
+          <div class="fc-face">
+            <p class="fc-tag">問い</p>
+            <p class="fc-q" id="fcQ"></p>
+            <span class="fc-hint">クリックして答えを見る</span>
+          </div>
+          <div class="fc-face fc-back-face">
+            <p class="fc-tag">答え</p>
+            <p class="fc-a" id="fcA"></p>
+            <span class="fc-hint">クリックして問いに戻る</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-progress"><div class="fc-bar" id="fcBar" style="width:0%"></div></div>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" onclick="fcMove(-1)">← 前へ</button>
+        <span class="fc-counter" id="fcCounter">1 / 8</span>
+        <button class="fc-nav-btn" onclick="fcMove(1)">次へ →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===== TAB =====
+function showTab(id,e){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  e.target.classList.add('active');
+  if(id==='sim') initCanvas();
+}
+
+// ===== INLINE QUIZ =====
+var qMsgs={
+  psi:{ok:'✅ 正解！|ψ|² はその位置に電子が見つかる確率の密度を表します。これがボルンの確率解釈（1926年）です。',
+       ng:'❌ 不正解。正解は「電子が見つかる確率の密度」です。ψ そのものは直接測れませんが、|ψ|² が確率密度を表します。'}
+};
+function qAns(id,chosen,correct){
+  var opts=document.querySelectorAll('#q_'+id+'_opts button');
+  var fb=document.getElementById('q_'+id+'_fb');
+  opts.forEach(function(b){b.disabled=true;b.style.pointerEvents='none';});
+  var isOk=chosen===correct;
+  opts.forEach(function(b){
+    if(b.textContent.trim()===correct){b.style.background='#dcfce7';b.style.borderColor='#059669';b.style.color='#166534';}
+    else if(b.textContent.trim()===chosen&&!isOk){b.style.background='#fef2f2';b.style.borderColor='#dc2626';b.style.color='#dc2626';}
+  });
+  fb.style.display='block';
+  fb.style.background=isOk?'#dcfce7':'#fef2f2';
+  fb.style.borderLeft='4px solid '+(isOk?'#059669':'#dc2626');
+  fb.innerHTML='<div style="font-weight:700;color:'+(isOk?'#065f46':'#dc2626')+';">'+(qMsgs[id]?(isOk?qMsgs[id].ok:qMsgs[id].ng):'')+'</div>';
+  if(isOk) launchConfetti(5);
+}
+
+// ===== DEEP TOGGLE =====
+function toggleDeep(id){
+  var body=document.getElementById(id+'Body');
+  var arrow=document.getElementById(id+'Arrow');
+  if(!body)return;
+  var open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  if(arrow)arrow.style.transform=open?'':'rotate(180deg)';
+}
+
+// ===== SIMULATOR =====
+var currentOrb='1s';
+var obsCount=0;
+var ctx=null;
+var cw=0,ch=0;
+
+function initCanvas(){
+  var canvas=document.getElementById('cloudCanvas');
+  var container=document.getElementById('probCloud');
+  cw=container.offsetWidth;
+  ch=container.offsetHeight||180;
+  canvas.width=cw;
+  canvas.height=ch;
+  ctx=canvas.getContext('2d');
+  ctx.fillStyle='#0f172a';
+  ctx.fillRect(0,0,cw,ch);
+}
+
+function setOrb(orb){
+  currentOrb=orb;
+  clearCloud();
+  ['1s','2p','3d'].forEach(function(o){
+    var btn=document.getElementById('btn'+o.replace('s','s').replace('p','p').replace('d','d'));
+    if(btn){btn.style.background='white';btn.style.borderColor='#e2e8f0';btn.style.color='#64748b';}
+  });
+  var active=document.getElementById('btn'+orb);
+  if(active){active.style.background='#2563eb';active.style.borderColor='#2563eb';active.style.color='white';}
+}
+
+function samplePosition(){
+  var cx=cw/2,cy=ch/2;
+  var x,y,accept;
+  var maxTry=500;
+  for(var i=0;i<maxTry;i++){
+    var r=Math.random()*Math.min(cw,ch)*0.45;
+    var theta=Math.random()*Math.PI*2;
+    var phi=Math.random()*Math.PI;
+    x=cx+r*Math.sin(phi)*Math.cos(theta);
+    y=cy+r*Math.sin(phi)*Math.sin(theta);
+    var prob=0;
+    var rn=r/Math.min(cw,ch)*0.45;
+    if(currentOrb==='1s'){
+      prob=Math.exp(-2*rn*8)*rn*rn*2;
+    } else if(currentOrb==='2p'){
+      var cosT=(y-cy)/Math.max(r,1);
+      prob=rn*rn*Math.exp(-rn*5)*cosT*cosT*3;
+    } else {
+      var cos2=(y-cy)/Math.max(r,1);
+      var sinT=Math.abs((x-cx)/Math.max(r,1));
+      prob=rn*rn*Math.exp(-rn*4)*cos2*cos2*sinT*sinT*4;
+    }
+    if(Math.random()<Math.min(prob*15,1)){accept=true;break;}
+  }
+  if(!accept){x=cx+(Math.random()-0.5)*20;y=cy+(Math.random()-0.5)*20;}
+  return{x:x,y:y};
+}
+
+function drawDot(x,y){
+  if(!ctx)return;
+  var colors=['#60a5fa','#93c5fd','#bfdbfe','#a78bfa','#7dd3fc'];
+  ctx.beginPath();
+  ctx.arc(x,y,1.5,0,Math.PI*2);
+  ctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
+  ctx.globalAlpha=0.8;
+  ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function observeOnce(){
+  if(!ctx) initCanvas();
+  var pos=samplePosition();
+  drawDot(pos.x,pos.y);
+  obsCount++;
+  document.getElementById('obsCount').textContent=obsCount;
+  launchConfetti(1);
+}
+
+function observeMany(){
+  if(!ctx) initCanvas();
+  for(var i=0;i<100;i++){
+    var pos=samplePosition();
+    drawDot(pos.x,pos.y);
+  }
+  obsCount+=100;
+  document.getElementById('obsCount').textContent=obsCount;
+}
+
+function clearCloud(){
+  obsCount=0;
+  document.getElementById('obsCount').textContent='0';
+  if(!ctx) return;
+  ctx.fillStyle='#0f172a';
+  ctx.fillRect(0,0,cw,ch);
+}
+
+// ===== FILL BLANK =====
+var WORDS=['シュレーディンガー','波動方程式','ψ（プサイ）','確率','ボルン','重ね合わせ','波束の収縮','シュレーディンガーの猫','観測','電子雲'];
+var timerInterval=null,timerSeconds=0,timerRunning=false,totalBlanks=0,correctCount=0,missCount=0,activeBlank=null;
+function updateTimer(){timerSeconds++;var m=Math.floor(timerSeconds/60).toString().padStart(2,'0');var s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisp').textContent=m+':'+s;}
+function startChallenge(){
+  timerSeconds=0;correctCount=0;missCount=0;activeBlank=null;
+  document.getElementById('scoreBoard').style.display='none';
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnHint').style.display='';
+  document.getElementById('btnReset').style.display='';
+  var blanks=document.querySelectorAll('#fillText .blank');
+  totalBlanks=blanks.length;
+  blanks.forEach(function(b){b.classList.remove('revealed');b.classList.add('hidden');b.dataset.done='false';b.style.boxShadow='';b.style.cursor='pointer';b.onclick=function(){selectBlank(b);};});
+  var allW=WORDS.slice().sort(function(){return Math.random()-0.5;});
+  var wb=document.getElementById('wordBank');wb.innerHTML='';wb.classList.remove('hidden');
+  allW.forEach(function(w){var chip=document.createElement('span');chip.className='word-chip';chip.textContent=w;chip.onclick=function(){fillWithWord(w,chip);};wb.appendChild(chip);});
+  updateProgress();
+  if(timerInterval)clearInterval(timerInterval);
+  timerRunning=true;
+  timerInterval=setInterval(function(){if(timerRunning)updateTimer();},1000);
+}
+function selectBlank(b){if(b.dataset.done==='true')return;document.querySelectorAll('#fillText .blank').forEach(function(el){if(el.dataset.done!=='true')el.style.boxShadow='';});activeBlank=b;b.style.boxShadow='0 0 0 3px #2563eb';}
+function fillWithWord(word,chip){
+  if(!activeBlank){var bl=document.querySelectorAll('#fillText .blank');for(var i=0;i<bl.length;i++){if(bl[i].dataset.done!=='true'){activeBlank=bl[i];break;}}}
+  if(!activeBlank)return;
+  if(word===activeBlank.dataset.ans){activeBlank.textContent=word;activeBlank.classList.remove('hidden');activeBlank.classList.add('revealed');activeBlank.dataset.done='true';activeBlank.style.boxShadow='';activeBlank.onclick=null;activeBlank.style.cursor='default';correctCount++;chip.style.opacity='0.35';chip.style.pointerEvents='none';launchConfetti(3);activeBlank=null;}
+  else{missCount++;var prev=activeBlank;prev.style.boxShadow='0 0 0 3px #dc2626';setTimeout(function(){if(prev.dataset.done!=='true')prev.style.boxShadow='0 0 0 3px #2563eb';},600);}
+  updateProgress();
+  if(correctCount===totalBlanks)finishChallenge();
+}
+function updateProgress(){var pct=totalBlanks>0?Math.round(correctCount/totalBlanks*100):0;document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressLabel').textContent=correctCount+' / '+totalBlanks+' 正解';}
+function showHint(){timerRunning=false;document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden');b.classList.add('revealed');});}
+function resetChallenge(){clearInterval(timerInterval);timerRunning=false;timerSeconds=0;activeBlank=null;document.getElementById('timerDisp').textContent='00:00';document.getElementById('progressBar').style.width='0%';document.getElementById('progressLabel').textContent='0 / 10 正解';document.getElementById('btnStart').style.display='';document.getElementById('btnHint').style.display='none';document.getElementById('btnReset').style.display='none';document.getElementById('wordBank').classList.add('hidden');document.getElementById('scoreBoard').style.display='none';document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden','revealed');b.style.boxShadow='';b.style.cursor='default';b.onclick=null;b.dataset.done='false';});}
+function finishChallenge(){timerRunning=false;clearInterval(timerInterval);document.getElementById('wordBank').classList.add('hidden');var m=Math.floor(timerSeconds/60);var s=timerSeconds%60;document.getElementById('scoreCorrect').textContent=correctCount;document.getElementById('scoreMiss').textContent=missCount;document.getElementById('scoreTime').textContent=m+':'+s.toString().padStart(2,'0');var acc=correctCount/Math.max(1,correctCount+missCount);var grade,gc;if(acc>=0.9&&timerSeconds<120){grade='A';gc='grade-A';launchConfetti(30);}else if(acc>=0.7){grade='B';gc='grade-B';}else{grade='C';gc='grade-C';}var gb=document.getElementById('gradeBadge');gb.textContent=grade;gb.className='grade-badge '+gc;document.getElementById('scoreBoard').style.display='flex';}
+
+// ===== QUIZ =====
+var quizData=[
+  {q:'シュレーディンガー方程式で得られる「波動関数 ψ」とは何か？',opts:['電子の速度を表す実数','電子の状態をすべて記述する複素数値の関数','電子のエネルギーを直接表す量','電子の電荷を表す量'],ans:1,exp:'波動関数 ψ は電子の状態をすべて記述する複素数値の関数です。ψ 自体は直接観測できませんが、|ψ|² が確率密度を表します。'},
+  {q:'「ボルンの確率解釈」とはどういう意味か？',opts:['電子は確率的に生まれたり消えたりする','|ψ|² がその位置に電子が見つかる確率の密度を表す','量子力学は確率論と同じである','観測確率は100%か0%のどちらかである'],ans:1,exp:'ボルン（1926年）は「|ψ|²（波動関数の二乗）がその位置に電子が見つかる確率の密度を表す」と解釈しました。これが量子力学の標準解釈の核心です。'},
+  {q:'「重ね合わせの状態」とはどういう意味か？',opts:['電子が2つ以上存在すること','観測前は複数の状態が同時に存在していること','波と粒子が重なること','電子が高速で動いていること'],ans:1,exp:'観測前、電子は複数の場所・状態に「同時に」存在します。観測した瞬間に1か所・1状態に確定（波束の収縮）します。これが「重ね合わせの状態」です。'},
+  {q:'「シュレーディンガーの猫」の思考実験の目的は何か？',opts:['猫の量子的性質を発見するため','量子力学の観測問題を日常スケールで示すため','猫が原子と同じ性質を持つと証明するため','量子力学の計算方法を説明するため'],ans:1,exp:'「観測するまで状態が確定しない」というコペンハーゲン解釈を批判するための思考実験です。原子レベルの重ね合わせを日常スケール（猫）に拡大すると矛盾が明らかになると主張しました。'},
+  {q:'現代量子力学での電子軌道の正しい説明は？',opts:['電子が円軌道を等速で回っている','電子が確定した楕円軌道を持つ','電子が見つかりやすい確率的な雲（電子雲）として分布する','電子は核の中に閉じ込められている'],ans:2,exp:'シュレーディンガー方程式から得られる電子軌道は、「電子が見つかりやすい確率的な領域（電子雲）」として記述されます。s軌道は球形、p軌道はダンベル型などの形を持ちます。'},
+  {q:'水素原子の基底状態（n=1）のエネルギーはいくらか？',opts:['-3.4 eV','-1.5 eV','-13.6 eV','0 eV'],ans:2,exp:'水素原子の基底状態エネルギーは En = -13.6/n² eV で n=1 のとき -13.6 eV です。これがシュレーディンガー方程式から仮定なしに導かれ、ボーアモデルと一致します。'},
+];
+var quizState=[];
+function buildQuiz(){
+  quizState=quizData.map(function(){return{answered:false};});
+  var c=document.getElementById('quizContainer');
+  c.innerHTML=quizData.map(function(q,qi){
+    return '<div class="quiz-card" id="qc'+qi+'"><div class="quiz-q">Q'+(qi+1)+'. '+q.q+'</div><div class="quiz-opts">'+
+      q.opts.map(function(opt,oi){return '<button class="quiz-opt" onclick="answerQuiz('+qi+','+oi+')">'+opt+'</button>';}).join('')+
+      '</div><div class="quiz-feedback" id="qf'+qi+'"></div></div>';
+  }).join('');
+}
+function answerQuiz(qi,oi){
+  if(quizState[qi].answered)return;
+  quizState[qi].answered=true;
+  var q=quizData[qi];
+  var opts=document.querySelectorAll('#qc'+qi+' .quiz-opt');
+  var fb=document.getElementById('qf'+qi);
+  opts.forEach(function(o){o.disabled=true;});
+  if(oi===q.ans){opts[oi].classList.add('correct');fb.className='quiz-feedback show ok';fb.textContent='✅ 正解！ '+q.exp;launchConfetti(5);}
+  else{opts[oi].classList.add('wrong');opts[q.ans].classList.add('correct');fb.className='quiz-feedback show ng';fb.textContent='❌ 不正解。正解は「'+q.opts[q.ans]+'」。'+q.exp;}
+}
+function resetQuiz(){buildQuiz();}
+
+// ===== FLASH CARD =====
+var fcCards=[
+  {q:'シュレーディンガー方程式とは何か？',a:'1926年にシュレーディンガーが発表した量子力学の基本方程式。iℏ∂ψ/∂t = Ĥψ。電子の状態を波動関数ψで記述する。ド・ブロイの物質波を発展させた。'},
+  {q:'波動関数 ψ（プサイ）とはどんな量か？',a:'電子の状態をすべて記述する複素数値の関数。ψ自体は直接測定できないが、エネルギー・運動量・位置などすべての物理量をψから計算できる。'},
+  {q:'ボルンの確率解釈とは？',a:'「|ψ|²（波動関数の絶対値の二乗）が、その位置に電子が見つかる確率の密度を表す」という解釈。1926年ボルンが提唱。量子力学の標準解釈（コペンハーゲン解釈）の核心。'},
+  {q:'「重ね合わせの状態」と「波束の収縮」を説明せよ。',a:'重ね合わせ：観測前は電子が複数の状態に同時に存在する。波束の収縮：観測した瞬間に波動関数が1か所に確定する。どこに現れるかは|ψ|²に従う確率で決まる。'},
+  {q:'シュレーディンガーの猫とは何か？',a:'1935年の思考実験。箱の中の猫は観測前「生きている状態」と「死んでいる状態」の重ね合わせになる？量子力学の観測問題を日常スケールで示した批判的思考実験。'},
+  {q:'電子雲（電子軌道）とは何か？',a:'シュレーディンガー方程式から得られる「電子が見つかりやすい確率的な領域」。s軌道（球形）・p軌道（ダンベル型）・d軌道（花形）など。ボーアの円軌道とは異なる確率的な描像。'},
+  {q:'水素原子のエネルギー準位の式は？',a:'En = -13.6/n² [eV]（n=1,2,3…）。n=1（基底状態）：-13.6 eV。シュレーディンガー方程式から仮定なしに自然に導かれ、ボーアモデルの結果と完全に一致する。'},
+  {q:'コペンハーゲン解釈・多世界解釈・デコヒーレンスの違いは？',a:'コペンハーゲン：観測が波束を収縮させる（主流）。多世界：観測で世界が分岐する（平行世界）。デコヒーレンス：環境との相互作用で量子性が失われる（現代的説明）。解釈論争は現在も未解決。'},
+];
+var fcIdx=0,fcFlipped=false,fcTimer=null,fcSpeed=0;
+function fcRender(){var c=fcCards[fcIdx];document.getElementById('fcQ').textContent=c.q;document.getElementById('fcA').textContent=c.a;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');document.getElementById('fcCounter').textContent=(fcIdx+1)+' / '+fcCards.length;document.getElementById('fcBar').style.width=Math.round(fcIdx/(fcCards.length-1)*100)+'%';}
+function flipFc(){fcFlipped=!fcFlipped;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');}
+function fcMove(dir){stopFcAuto();fcFlipped=false;fcIdx=(fcIdx+dir+fcCards.length)%fcCards.length;fcRender();}
+function setFcSpeed(s){fcSpeed=s;stopFcAuto();[0,1,2,3].forEach(function(i){document.getElementById('fcBtn'+i).classList.toggle('active',i===s);});fcRender();}
+function stopFcAuto(){if(fcTimer){clearInterval(fcTimer);fcTimer=null;}document.getElementById('fcPlayBtn').textContent='▶ 再生';document.getElementById('fcPlayBtn').classList.remove('stop');}
+function toggleFcAuto(){if(fcTimer){stopFcAuto();return;}if(fcSpeed===0)return;document.getElementById('fcPlayBtn').textContent='■ 停止';document.getElementById('fcPlayBtn').classList.add('stop');fcTimer=setInterval(function(){fcFlipped=false;fcIdx=(fcIdx+1)%fcCards.length;fcRender();if(fcIdx===0){stopFcAuto();}},fcSpeed*1000);}
+
+// ===== CONFETTI =====
+function launchConfetti(n){var colors=['#bfdbfe','#60a5fa','#34d399','#f87171','#a78bfa'];for(var i=0;i<n;i++){var el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(el);setTimeout(function(e){return function(){e.remove();};}(el),2000);}}
+
+buildQuiz();
+fcRender();
+</script>
+</body>
+</html>

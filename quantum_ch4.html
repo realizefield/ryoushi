@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学への道 第4章</title>
+<style>
+  :root {
+    --primary:#0d9488; --primary-dark:#0f766e;
+    --accent:#059669; --accent2:#d97706; --accent3:#7c3aed;
+    --danger:#dc2626; --bg:#f0fdfa; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --yellow-hint:#fef9c3; --blank-border:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#134e4a,#0d9488);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.15);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#99f6e4;}
+  .header-sub{font-size:0.75rem;opacity:0.8;}
+  .chapter-title-bar{padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .chapter-badge{background:#99f6e4;color:#134e4a;font-weight:900;font-size:0.75rem;padding:3px 10px;border-radius:20px;}
+  .chapter-title-text{font-size:1.1rem;font-weight:700;}
+  .tab-bar{display:flex;background:white;border-bottom:2px solid var(--border);overflow-x:auto;padding:0 16px;gap:4px;}
+  .tab-btn{padding:10px 16px;border:none;background:none;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit;}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab-btn:hover{color:var(--primary);}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+  .tab-content{display:none;} .tab-content.active{display:block;}
+  .section-card{background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);margin-bottom:20px;overflow:hidden;}
+  .section-header{padding:14px 20px;font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .sh-blue{background:#eff6ff;border-left:4px solid #2563eb;color:#1e40af;}
+  .sh-green{background:#ecfdf5;border-left:4px solid #059669;color:#065f46;}
+  .sh-amber{background:#fffbeb;border-left:4px solid #d97706;color:#92400e;}
+  .sh-purple{background:#f5f3ff;border-left:4px solid #7c3aed;color:#4c1d95;}
+  .sh-red{background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b;}
+  .sh-teal{background:#f0fdfa;border-left:4px solid #0d9488;color:#134e4a;}
+  .section-body{padding:18px 20px;}
+  .text-block{font-size:0.92rem;line-height:1.9;margin-bottom:12px;}
+  .key-box{background:#f0fdfa;border:2px solid #5eead4;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .key-box .box-label{font-weight:800;color:#0d9488;font-size:0.82rem;margin-bottom:6px;}
+  .important-box{background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .important-box .box-label{font-weight:800;color:var(--danger);font-size:0.82rem;margin-bottom:6px;}
+  .green-box{background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .green-box .box-label{font-weight:800;color:#065f46;font-size:0.82rem;margin-bottom:6px;}
+  .amber-box{background:#fffbeb;border:2px solid #fcd34d;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .amber-box .box-label{font-weight:800;color:#92400e;font-size:0.82rem;margin-bottom:6px;}
+  .note-block{background:#f0fdfa;border-left:3px solid #0d9488;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .warn-block{background:#fff7ed;border-left:3px solid #d97706;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .chem-table{width:100%;border-collapse:collapse;font-size:0.87rem;margin:12px 0;}
+  .chem-table th{background:#134e4a;color:white;padding:8px 12px;text-align:center;font-weight:700;}
+  .chem-table td{padding:8px 12px;border:1px solid #99f6e4;text-align:center;line-height:1.7;}
+  .chem-table tr:nth-child(even) td{background:#f0fdfa;}
+  .formula{font-family:'Courier New',monospace;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;font-size:0.88rem;margin:8px 0;line-height:2.1;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr;}}
+  .step-num-badge{display:inline-flex;align-items:center;justify-content:center;background:#0d9488;color:white;border-radius:50%;width:22px;height:22px;font-size:0.72rem;font-weight:800;flex-shrink:0;margin-right:6px;}
+  .timeline{padding-left:22px;position:relative;margin:14px 0;}
+  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,#0d9488,#7c3aed);}
+  .tl-item{position:relative;margin-bottom:18px;}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:11px;height:11px;border-radius:50%;background:white;border:2.5px solid #0d9488;}
+  .tl-year{font-size:0.75rem;font-weight:800;color:#0d9488;margin-bottom:2px;}
+  .tl-event{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+  .tl-detail{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+  /* FILL */
+  .fill-text{font-size:0.92rem;line-height:2.4;}
+  .blank{display:inline-block;min-width:80px;padding:2px 8px;border-radius:4px;border-bottom:2px solid var(--blank-border);background:var(--yellow-hint);color:#92400e;font-weight:700;text-align:center;transition:all 0.3s;cursor:default;}
+  .blank.hidden{color:transparent;background:#e5e7eb;border-bottom-color:#9ca3af;}
+  .blank.revealed{background:#dcfce7;color:#166534;border-bottom-color:#059669;}
+  .btn{padding:7px 16px;border-radius:6px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.18s;font-family:inherit;}
+  .btn-primary{background:#0d9488;color:white;} .btn-primary:hover{background:#0f766e;}
+  .btn-amber{background:#d97706;color:white;} .btn-amber:hover{background:#b45309;}
+  .btn-gray{background:#94a3b8;color:white;} .btn-gray:hover{background:#64748b;}
+  .word-bank{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:10px 12px;background:#f1f5f9;border-radius:8px;font-size:0.85rem;min-height:38px;}
+  .word-bank.hidden{display:none;}
+  .word-chip{background:white;border:1.5px solid #cbd5e1;border-radius:4px;padding:2px 10px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+  .word-chip:hover{background:#f0fdfa;border-color:#0d9488;}
+  .progress-bar-wrap{background:#e2e8f0;border-radius:99px;height:7px;margin:8px 0 4px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:#0d9488;border-radius:99px;transition:width 0.4s;}
+  .progress-label{font-size:0.78rem;color:var(--muted);}
+  .timer-display{font-size:1.1rem;font-weight:800;color:#0d9488;font-variant-numeric:tabular-nums;}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .score-board{background:linear-gradient(135deg,#134e4a,#0d9488);color:white;border-radius:10px;padding:14px 18px;margin-top:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .score-item{text-align:center;} .score-num{font-size:1.6rem;font-weight:900;} .score-sub{font-size:0.72rem;opacity:0.8;}
+  .grade-badge{font-size:2rem;font-weight:900;padding:6px 16px;border-radius:8px;margin-left:auto;}
+  .grade-A{background:#99f6e4;color:#134e4a;} .grade-B{background:#5eead4;color:#134e4a;} .grade-C{background:#94a3b8;color:white;}
+  /* QUIZ */
+  .quiz-card{border:2px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;}
+  .quiz-q{font-weight:700;font-size:0.9rem;margin-bottom:12px;line-height:1.7;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:9px 14px;border:2px solid var(--border);border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all 0.15s;background:white;font-family:inherit;text-align:left;}
+  .quiz-opt:hover{border-color:#0d9488;background:#f0fdfa;}
+  .quiz-opt.correct{background:#dcfce7;border-color:#059669;color:#166534;font-weight:700;}
+  .quiz-opt.wrong{background:#fef2f2;border-color:#dc2626;color:#dc2626;}
+  .quiz-feedback{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.85rem;display:none;font-weight:600;line-height:1.8;}
+  .quiz-feedback.show{display:block;} .quiz-feedback.ok{background:#dcfce7;color:#166534;} .quiz-feedback.ng{background:#fef2f2;color:#dc2626;}
+  /* フラッシュカード */
+  .fc-wrap{perspective:900px;margin:10px 0;}
+  .fc-inner{position:relative;min-height:110px;transform-style:preserve-3d;transition:transform 0.4s ease;cursor:pointer;}
+  .fc-inner.flipped{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;background:white;border:2px solid var(--border);border-radius:10px;padding:16px 18px 36px;min-height:110px;}
+  .fc-back-face{transform:rotateY(180deg);background:#f0fdfa;border-color:#5eead4;}
+  .fc-tag{font-size:0.75rem;color:var(--muted);margin-bottom:6px;}
+  .fc-q{font-size:0.95rem;font-weight:700;line-height:1.6;}
+  .fc-a{font-size:0.88rem;color:#134e4a;line-height:1.8;}
+  .fc-hint{position:absolute;bottom:10px;right:14px;font-size:0.72rem;color:var(--muted);}
+  .fc-nav{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .fc-nav-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:0.82rem;cursor:pointer;font-family:inherit;}
+  .fc-nav-btn:hover{background:#f0fdfa;}
+  .fc-counter{flex:1;text-align:center;font-size:0.8rem;color:var(--muted);}
+  .fc-progress{height:5px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden;}
+  .fc-bar{height:100%;background:#0d9488;border-radius:99px;transition:width 0.3s;}
+  .fc-speed-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .fc-speed-lbl{font-size:0.78rem;color:var(--muted);}
+  .fc-speed-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted);}
+  .fc-speed-btn.active{background:#f0fdfa;border-color:#0d9488;color:#134e4a;}
+  .fc-play-btn{background:#0d9488;color:white;border:none;border-radius:6px;padding:4px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .fc-play-btn.stop{background:#dc2626;}
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-out forwards;pointer-events:none;z-index:9999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+  .chapter-nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .ch-nav-btn{padding:8px 18px;border-radius:8px;border:2px solid #0d9488;background:white;color:#134e4a;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:all .2s;}
+  .ch-nav-btn:hover{background:#f0fdfa;}
+  .ch-nav-btn.primary{background:#0d9488;color:white;}
+  .ch-nav-btn.primary:hover{background:#0f766e;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 量子力学への道</div>
+  </div>
+  <div class="chapter-title-bar">
+    <span class="chapter-badge">第4章</span>
+    <span class="chapter-title-text">ド・ブロイの物質波 ／ 粒子も波である</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('learn',event)">📖 学習</button>
+  <button class="tab-btn" onclick="showTab('fill',event)">✏️ 穴埋め</button>
+  <button class="tab-btn" onclick="showTab('quiz',event)">🔬 確認テスト</button>
+  <button class="tab-btn" onclick="showTab('flash',event)">🃏 フラッシュカード</button>
+</div>
+
+<main>
+
+<!-- ========== LEARN ========== -->
+<div id="tab-learn" class="tab-content active">
+
+  <!-- 前章の復習 -->
+  <div class="section-card">
+    <div class="section-header sh-blue">🔁 前章の復習——ここから始まる</div>
+    <div class="section-body">
+      <div class="text-block">第3章では、アインシュタインが「光は粒子（光子）でもある」ことを証明し、光の波粒二重性を確立しました。ここである大胆な問いが生まれます。</div>
+      <div style="background:linear-gradient(135deg,#134e4a,#0d9488);border-radius:10px;padding:14px 18px;color:white;">
+        <div style="font-weight:800;font-size:0.95rem;margin-bottom:10px;text-align:center;">💭 逆転の発想</div>
+        <div style="font-size:0.92rem;line-height:2.1;text-align:center;">
+          光（波のはず）が粒子の性質を持つなら——<br>
+          <strong style="color:#99f6e4;font-size:1.05rem;">電子（粒子）も波の性質を持つのではないか？</strong>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#134e4a,#0d9488);border-radius:10px;padding:14px 18px;color:white;margin-top:12px;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第4章で学ぶこと</div>
+        <div style="font-size:0.88rem;line-height:2.1;">
+          🌊 ド・ブロイが「物質波」を提唱（1924年）<br>
+          📐 λ = h/mv という物質波の式<br>
+          🔬 電子線回折実験で「電子の波」を確認<br>
+          ⚛️ ボーアの原子模型が「波の共鳴」で説明できる<br>
+          🌍 なぜ日常の物体に波を感じないのか
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. ド・ブロイとは -->
+  <div class="section-card">
+    <div class="section-header sh-teal">🎓 1. ド・ブロイ——大学院生の革命的な仮説</div>
+    <div class="section-body">
+      <div style="background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:14px 18px;margin-bottom:14px;">
+        <div style="font-weight:800;color:#134e4a;font-size:0.88rem;margin-bottom:8px;">👨‍🎓 ルイ・ド・ブロイ（Louis de Broglie）</div>
+        <div class="two-col">
+          <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+            生涯：1892〜1987年（フランス）<br>
+            貴族の出身（公爵家）。もともとは歴史を専攻していたが、兄の影響で物理学に転向。<br>
+            <strong>博士論文</strong>（わずか3ページ！）でこの仮説を発表。
+          </div>
+          <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+            審査員たちは当初「これは物理学か、それとも詩か」と困惑した。<br>
+            しかしアインシュタインが「非常に重要な論文だ」と高く評価。<br>
+            1929年、<strong>ノーベル物理学賞を受賞</strong>。
+          </div>
+        </div>
+      </div>
+
+      <div class="amber-box">
+        <div class="box-label">💡 ド・ブロイの着想</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          アインシュタインは「光（波）が粒子の性質を持つ」ことを示した。<br>
+          ならば自然の対称性から考えて「電子（粒子）も波の性質を持つはずだ」——<br>
+          この<strong>逆転の発想</strong>こそがド・ブロイの天才性でした。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 物質波の仮説 -->
+  <div class="section-card">
+    <div class="section-header sh-teal">🌊 2. 物質波の仮説（1924年）</div>
+    <div class="section-body">
+      <div class="text-block">ド・ブロイは1924年の博士論文で次の仮説を提唱しました。</div>
+
+      <div style="background:linear-gradient(135deg,#134e4a,#0d9488);border-radius:10px;padding:16px 20px;margin:12px 0;text-align:center;color:white;">
+        <div style="font-size:0.82rem;opacity:.8;margin-bottom:8px;">ド・ブロイの物質波仮説</div>
+        <div style="font-size:1.05rem;font-weight:800;line-height:1.8;">
+          「すべての粒子は波の性質を持つ」<br>
+          <span style="font-size:0.85rem;opacity:.9;font-weight:400;">この波を <strong style="color:#99f6e4;">物質波（ド・ブロイ波）</strong> と呼ぶ</span>
+        </div>
+      </div>
+
+      <!-- 物質波の式 -->
+      <div style="font-weight:800;font-size:0.88rem;margin:14px 0 8px;">📐 物質波の式</div>
+      <div style="background:#1e293b;border-radius:10px;padding:16px 20px;margin-bottom:12px;text-align:center;">
+        <div style="font-size:1.6rem;font-weight:900;color:#99f6e4;font-family:'Courier New',monospace;letter-spacing:4px;margin-bottom:10px;">
+          λ = h / mv
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;font-size:0.8rem;margin-top:8px;">
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#99f6e4;font-weight:800;margin-bottom:3px;font-style:italic;">λ（ラムダ）</div>
+            <div style="color:#cbd5e1;line-height:1.6;">物質波の<br>波長</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#fbbf24;font-weight:800;margin-bottom:3px;font-style:italic;">h</div>
+            <div style="color:#cbd5e1;line-height:1.6;">プランク<br>定数</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#f87171;font-weight:800;margin-bottom:3px;font-style:italic;">m</div>
+            <div style="color:#cbd5e1;line-height:1.6;">粒子の<br>質量</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#86efac;font-weight:800;margin-bottom:3px;font-style:italic;">v</div>
+            <div style="color:#cbd5e1;line-height:1.6;">粒子の<br>速度</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <div style="background:#f0fdfa;border-radius:8px;padding:10px 14px;border-left:3px solid #0d9488;">
+          <div style="font-size:0.85rem;font-weight:800;color:#134e4a;margin-bottom:4px;">✅ 意味その1：質量が大きいほど波長が短い</div>
+          <div style="font-size:0.83rem;line-height:1.8;">m が大きいほど λ は小さくなる。だから重い物体（ボールなど）の波長は極めて短く、波の性質を観測できない。</div>
+        </div>
+        <div style="background:#f0fdfa;border-radius:8px;padding:10px 14px;border-left:3px solid #0d9488;">
+          <div style="font-size:0.85rem;font-weight:800;color:#134e4a;margin-bottom:4px;">✅ 意味その2：速度が速いほど波長が短い</div>
+          <div style="font-size:0.83rem;line-height:1.8;">v が大きいほど λ は小さくなる。電子を加速すると波長が変化し、電子顕微鏡の分解能を調整できる。</div>
+        </div>
+        <div style="background:#f0fdfa;border-radius:8px;padding:10px 14px;border-left:3px solid #0d9488;">
+          <div style="font-size:0.85rem;font-weight:800;color:#134e4a;margin-bottom:4px;">✅ 意味その3：プランク定数 h が橋渡し役</div>
+          <div style="font-size:0.83rem;line-height:1.8;">h は極めて小さい定数（6.626×10⁻³⁴ J·s）。だから日常の巨大な物体では λ が極小になり波の性質は現れない。</div>
+        </div>
+      </div>
+
+      <!-- クイック確認 -->
+      <div style="margin-top:14px;background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;overflow:hidden;">
+        <div style="background:#0d9488;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;">λ = h/mv で、粒子の質量が大きくなると波長はどうなる？</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="q_lambda_opts">
+            <button onclick="qAns('lambda','長くなる','短くなる')" style="flex:1;min-width:100px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.83rem;cursor:pointer;font-family:inherit;">長くなる</button>
+            <button onclick="qAns('lambda','短くなる','短くなる')" style="flex:1;min-width:100px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.83rem;cursor:pointer;font-family:inherit;">短くなる</button>
+            <button onclick="qAns('lambda','変わらない','短くなる')" style="flex:1;min-width:100px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.83rem;cursor:pointer;font-family:inherit;">変わらない</button>
+            <button onclick="qAns('lambda','消える','短くなる')" style="flex:1;min-width:100px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.83rem;cursor:pointer;font-family:inherit;">消える</button>
+          </div>
+          <div id="q_lambda_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. なぜ日常の物体では波を感じないか -->
+  <div class="section-card">
+    <div class="section-header sh-amber">🎱 3. なぜ日常の物体に波を感じないのか</div>
+    <div class="section-body">
+      <div class="text-block">「電子も波だというなら、ボールや人間も波のはずでは？」——この素朴な疑問に答えましょう。</div>
+
+      <table class="chem-table">
+        <thead><tr><th>物体</th><th>質量</th><th>速度の目安</th><th>波長（λ）</th><th>感じるか？</th></tr></thead>
+        <tbody>
+          <tr><td><strong>電子</strong></td><td>9.1×10⁻³¹ kg</td><td>光速の1%程度</td><td style="color:#0d9488;font-weight:800;">〜0.24 nm<br>（原子サイズ！）</td><td style="color:#059669;font-weight:700;">✅ 観測できる</td></tr>
+          <tr><td><strong>陽子</strong></td><td>1.7×10⁻²⁷ kg</td><td>1000 m/s</td><td>〜0.4 pm</td><td style="color:#d97706;font-weight:700;">△ 極小</td></tr>
+          <tr><td><strong>野球ボール</strong></td><td>0.145 kg</td><td>40 m/s</td><td>〜10⁻³⁴ m<br>（原子核の<br>10²⁰分の1！）</td><td style="color:#dc2626;font-weight:700;">❌ 絶対無理</td></tr>
+          <tr><td><strong>人間</strong></td><td>60 kg</td><td>1.5 m/s</td><td>〜10⁻³⁵ m</td><td style="color:#dc2626;font-weight:700;">❌ 絶対無理</td></tr>
+        </tbody>
+      </table>
+
+      <div class="amber-box" style="margin-top:8px;">
+        <div class="box-label">🎯 答え：プランク定数 h が極めて小さいから</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          h = 6.626 × 10⁻³⁴ J·s という極めて小さな値が分子にある。<br>
+          ボールの質量（0.145 kg）と速度（40 m/s）の積は約5.8 J·s。<br>
+          これで h を割ると λ ≈ 10⁻³⁴ m——<strong>原子核（10⁻¹⁵ m）の10²⁰分の1</strong>という小ささ。<br>
+          これは観測など不可能。だから日常物体に波の性質は現れない。
+        </div>
+      </div>
+
+      <!-- アナロジー -->
+      <div style="background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:14px 18px;margin-top:12px;">
+        <div style="font-weight:800;color:#134e4a;font-size:0.88rem;margin-bottom:8px;">🌊 たとえ話：プールの波と海の波</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          小さなアリが作る波紋（電子の波）は、プールでもはっきり見える。<br>
+          しかし太平洋を渡る巨大タンカー（巨大物体）が作る「波紋」は、海の広大さの前では消えてしまう——検出できないほど小さくなる。<br>
+          <strong>波の性質は存在するが、スケールが小さすぎて見えない</strong>というイメージです。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 電子線回折実験 -->
+  <div class="section-card">
+    <div class="section-header sh-green">🔬 4. 実験で証明！——電子線回折（1927年）</div>
+    <div class="section-body">
+      <div class="text-block">ド・ブロイの仮説は「美しいが証明されていない」と見なされていました。しかし1927年、2つの独立した実験チームが「電子の波」を実証します。</div>
+
+      <div class="two-col">
+        <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#065f46;font-size:0.88rem;margin-bottom:8px;">🇺🇸 デイヴィソン＆ガーマー（米）</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            ニッケルの結晶に電子線を当てたところ、X線と同じような<strong>回折パターン</strong>が現れた。<br><br>
+            回折は「波」にしか起きない現象。電子が波として振る舞っていることが確認された。
+          </div>
+        </div>
+        <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#065f46;font-size:0.88rem;margin-bottom:8px;">🇬🇧 G.P. トムソン（英）</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            金属箔に電子線を通したところ、光の回折と同じ<strong>干渉縞（リング状のパターン）</strong>が現れた。<br><br>
+            波長はド・ブロイの式 λ = h/mv から計算した値と完全に一致！
+          </div>
+        </div>
+      </div>
+
+      <!-- 回折のSVG図 -->
+      <div style="background:#1e293b;border-radius:12px;padding:14px 18px;margin:14px 0;">
+        <div style="color:#94a3b8;font-size:0.78rem;margin-bottom:10px;font-weight:700;">電子線回折のしくみ</div>
+        <svg width="100%" viewBox="0 0 500 160" style="display:block;">
+          <defs>
+            <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="#5eead4" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <!-- 電子銃 -->
+          <rect x="10" y="62" width="55" height="36" rx="4" fill="#334155" stroke="#64748b" stroke-width="1"/>
+          <text x="37" y="78" text-anchor="middle" font-size="9" fill="#94a3b8">電子銃</text>
+          <text x="37" y="91" text-anchor="middle" font-size="8" fill="#64748b">（加速）</text>
+          <!-- 電子線（矢印） -->
+          <line x1="65" y1="80" x2="160" y2="80" stroke="#5eead4" stroke-width="2" marker-end="url(#arrTeal)"/>
+          <text x="112" y="72" text-anchor="middle" font-size="9" fill="#5eead4">電子線</text>
+          <!-- 結晶 -->
+          <rect x="162" y="55" width="18" height="50" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+          <text x="171" y="116" text-anchor="middle" font-size="8" fill="#94a3b8">結晶</text>
+          <!-- 回折後の波（扇形） -->
+          <path d="M185,80 Q230,40 275,25" fill="none" stroke="#f0abfc" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <path d="M185,80 Q230,60 280,55" fill="none" stroke="#f0abfc" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <path d="M185,80 Q230,78 280,80" fill="none" stroke="#f0abfc" stroke-width="2" stroke-dasharray="4,2"/>
+          <path d="M185,80 Q230,98 280,105" fill="none" stroke="#f0abfc" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <path d="M185,80 Q230,118 275,135" fill="none" stroke="#f0abfc" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <!-- スクリーン -->
+          <rect x="290" y="20" width="10" height="120" rx="2" fill="#374151" stroke="#6b7280" stroke-width="1"/>
+          <text x="295" y="155" text-anchor="middle" font-size="8" fill="#94a3b8">スクリーン</text>
+          <!-- 回折縞 -->
+          <rect x="302" y="76" width="14" height="8" rx="2" fill="#fbbf24" opacity="0.9"/>
+          <rect x="302" y="50" width="10" height="5" rx="2" fill="#fbbf24" opacity="0.6"/>
+          <rect x="302" y="100" width="10" height="5" rx="2" fill="#fbbf24" opacity="0.6"/>
+          <rect x="302" y="33" width="7" height="4" rx="2" fill="#fbbf24" opacity="0.3"/>
+          <rect x="302" y="118" width="7" height="4" rx="2" fill="#fbbf24" opacity="0.3"/>
+          <!-- ラベル -->
+          <text x="350" y="50" font-size="10" fill="#fbbf24" font-weight="700">回折縞</text>
+          <text x="350" y="64" font-size="9" fill="#94a3b8">（波の証拠！）</text>
+          <!-- 注釈 -->
+          <text x="380" y="95" font-size="9" fill="#5eead4">波長はλ=h/mvと</text>
+          <text x="380" y="108" font-size="9" fill="#5eead4">完全に一致</text>
+        </svg>
+      </div>
+
+      <div class="green-box">
+        <div class="box-label">🏆 1937年ノーベル物理学賞</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          デイヴィソン＆G.P.トムソンはこの電子回折の実験により1937年にノーベル物理学賞を受賞しました。<br>
+          面白いことに、G.P.トムソンの父親（J.J.トムソン）は「電子は粒子だ」と証明してノーベル賞を受賞しています。<br>
+          <strong>「父が粒子と証明し、息子が波と証明した」——物理学史上最も有名な親子の対照</strong>
+        </div>
+      </div>
+
+      <!-- クイック確認 -->
+      <div style="margin-top:14px;background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;overflow:hidden;">
+        <div style="background:#059669;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;">電子線回折実験で電子が「波」であることを示す証拠は何か？</div>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="q_diff_opts">
+            <button onclick="qAns('diff','電子が結晶を通り抜けたこと','回折縞（干渉縞）が現れたこと')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子が結晶を通り抜けたこと</button>
+            <button onclick="qAns('diff','回折縞（干渉縞）が現れたこと','回折縞（干渉縞）が現れたこと')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">回折縞（干渉縞）が現れたこと</button>
+            <button onclick="qAns('diff','電子が速く動いたこと','回折縞（干渉縞）が現れたこと')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子が速く動いたこと</button>
+            <button onclick="qAns('diff','スクリーンが光ったこと','回折縞（干渉縞）が現れたこと')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">スクリーンが光ったこと</button>
+          </div>
+          <div id="q_diff_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ボーアの原子模型との関係 -->
+  <div class="section-card">
+    <div class="section-header sh-purple">⚛️ 5. ボーアの原子模型を「波」で説明する</div>
+    <div class="section-body">
+      <div class="text-block">第1章で「ボーアは電子が特定の軌道しか取れないと主張したが、なぜそうなるかの根拠がなかった」と学びました。ド・ブロイの物質波がその答えを与えます。</div>
+
+      <div class="important-box">
+        <div class="box-label">❓ ボーアの謎：なぜ電子は特定の軌道しか取れないのか</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          ボーアは「電子は特定の半径の軌道しか取れない」と主張しました。<br>
+          しかし「なぜ？」という根拠は「そうしないと実験と合わないから」というものでした。<br>
+          物理学者たちはこの説明に満足していませんでした。
+        </div>
+      </div>
+
+      <!-- 波の共鳴の図 -->
+      <div style="background:#1e293b;border-radius:12px;padding:14px 18px;margin:14px 0;">
+        <div style="color:#94a3b8;font-size:0.78rem;margin-bottom:10px;font-weight:700;">電子軌道＝波の共鳴条件</div>
+        <svg width="100%" viewBox="0 0 500 180" style="display:block;">
+          <!-- 安定軌道（波長がちょうど収まる） -->
+          <text x="120" y="20" text-anchor="middle" font-size="10" fill="#99f6e4" font-weight="700">安定軌道（n=2）</text>
+          <circle cx="120" cy="95" r="60" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- 波が軌道にちょうど収まる（4波長） -->
+          <path d="
+            M120,35
+            Q145,42 162,62
+            Q178,82 162,108
+            Q145,128 120,135
+            Q95,128 78,108
+            Q62,82 78,62
+            Q95,42 120,35
+          " fill="none" stroke="#5eead4" stroke-width="2.5"/>
+          <circle cx="120" cy="95" r="5" fill="#fbbf24"/>
+          <text x="120" y="100" text-anchor="middle" font-size="8" fill="#fbbf24">核</text>
+          <text x="120" y="165" text-anchor="middle" font-size="9" fill="#5eead4">波がぴったり閉じる ✅</text>
+          <text x="120" y="177" text-anchor="middle" font-size="8" fill="#94a3b8">→ 安定した軌道</text>
+
+          <!-- 不安定軌道（波長が合わない） -->
+          <text x="370" y="20" text-anchor="middle" font-size="10" fill="#f87171" font-weight="700">不安定軌道</text>
+          <circle cx="370" cy="95" r="60" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- 波がズレてしまう -->
+          <path d="
+            M370,35
+            Q396,44 412,68
+            Q425,88 408,115
+            Q390,136 363,138
+            Q336,136 322,113
+            Q310,88 325,64
+            Q342,42 370,35
+          " fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="4,2"/>
+          <!-- ズレを示す矢印 -->
+          <line x1="370" y1="35" x2="373" y2="42" stroke="#fbbf24" stroke-width="2"/>
+          <circle cx="370" cy="95" r="5" fill="#fbbf24"/>
+          <text x="370" y="100" text-anchor="middle" font-size="8" fill="#fbbf24">核</text>
+          <text x="370" y="165" text-anchor="middle" font-size="9" fill="#f87171">波がズレて消し合う ❌</text>
+          <text x="370" y="177" text-anchor="middle" font-size="8" fill="#94a3b8">→ 消滅・不安定</text>
+        </svg>
+      </div>
+
+      <div class="key-box">
+        <div class="box-label">🔑 ド・ブロイによる答え</div>
+        <div style="font-size:0.88rem;line-height:2.2;">
+          「電子の波（物質波）が軌道に<strong>ちょうど整数個収まる</strong>ときだけ、波が安定して存在できる」<br><br>
+          軌道の円周 = 波長 × 整数（n = 1, 2, 3…）<br>
+          <span style="font-family:'Courier New',monospace;background:#e0f7f4;padding:2px 8px;border-radius:4px;">2πr = nλ = n(h/mv)</span><br><br>
+          これがボーアの「なぜ特定の軌道しか取れないか」への<strong>物理的な答え</strong>でした。波が「共鳴」できる軌道だけが安定して存在できるのです。
+        </div>
+      </div>
+
+      <!-- たとえ話 -->
+      <div class="amber-box" style="margin-top:8px;">
+        <div class="box-label">🎸 ギターの弦のたとえ</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          ギターの弦はある特定の音（周波数）でしか共鳴しない。弦の長さに「ちょうど収まる」波長の音だけが持続する。<br>
+          電子の軌道も同じ。円周にちょうど収まる波長（整数倍）の電子だけが安定して存在できる——<br>
+          <strong>だから軌道は「飛び飛び」にしか存在しないのです。</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 深掘りコラム：電子顕微鏡 -->
+  <div class="section-card">
+    <div class="section-header sh-teal">🔭 6. 物質波の応用——電子顕微鏡</div>
+    <div class="section-body">
+      <div class="text-block">ド・ブロイの物質波は「美しい理論」だけでなく、現代技術に直結しています。</div>
+
+      <div class="two-col">
+        <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;color:#1e293b;">🔬 光学顕微鏡の限界</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            光の波長（可視光：400〜700 nm）より小さいものは見えない。<br>
+            ウイルス（〜100 nm）の細部、原子（〜0.1 nm）は光では見えない。
+          </div>
+        </div>
+        <div style="background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;color:#134e4a;">⚡ 電子顕微鏡の革命</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            電子を高速に加速すると λ ≈ 0.004 nm（光の10万分の1）。<br>
+            原子1個1個が見える！半導体・ウイルス研究に不可欠。
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#1e293b;border-radius:10px;padding:14px 18px;margin:12px 0;">
+        <div style="color:#94a3b8;font-size:0.78rem;margin-bottom:8px;font-weight:700;">電子顕微鏡の原理（λ = h/mv を応用）</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.83rem;">
+          <div style="background:#334155;border-radius:6px;padding:8px 12px;color:#5eead4;font-weight:700;">電子を高電圧で加速</div>
+          <div style="color:#94a3b8;font-size:1.2rem;">→</div>
+          <div style="background:#334155;border-radius:6px;padding:8px 12px;color:#fbbf24;font-weight:700;">速度 v が大きくなる</div>
+          <div style="color:#94a3b8;font-size:1.2rem;">→</div>
+          <div style="background:#334155;border-radius:6px;padding:8px 12px;color:#f87171;font-weight:700;">波長 λ が短くなる</div>
+          <div style="color:#94a3b8;font-size:1.2rem;">→</div>
+          <div style="background:#065f46;border-radius:6px;padding:8px 12px;color:#99f6e4;font-weight:700;">より細かく見える！</div>
+        </div>
+      </div>
+
+      <div class="note-block">
+        💡 スマートフォンの半導体チップ（数 nm のトランジスタ）の製造・検査にも電子顕微鏡は欠かせません。ド・ブロイの「詩のような仮説」が現代テクノロジーの基盤になっています。
+      </div>
+
+      <!-- 深掘り：シュレーディンガー方程式への橋 -->
+      <div style="margin-top:14px;">
+        <button onclick="toggleDeep('schro')" id="schroBtn" style="width:100%;padding:12px 16px;background:linear-gradient(135deg,#134e4a,#0d9488);color:white;border:none;border-radius:10px;font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;">
+          <span>🔬 深掘り：ド・ブロイからシュレーディンガーへ</span>
+          <span id="schroArrow" style="font-size:1.1rem;transition:transform 0.3s;">▼</span>
+        </button>
+        <div id="schroBody" style="display:none;background:#f0fdfa;border:2px solid #5eead4;border-radius:0 0 10px 10px;padding:18px 20px;font-size:0.88rem;line-height:2;">
+          <div style="font-weight:800;color:#134e4a;margin-bottom:12px;">ド・ブロイの物質波が量子力学を完成させた</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #0d9488;">
+              <div style="font-weight:800;color:#134e4a;font-size:0.85rem;margin-bottom:4px;">1924年：ド・ブロイの仮説</div>
+              <div style="font-size:0.83rem;line-height:1.8;">「粒子は波の性質を持つ」— λ = h/mv</div>
+            </div>
+            <div style="text-align:center;font-size:1.2rem;color:#0d9488;">↓</div>
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #7c3aed;">
+              <div style="font-weight:800;color:#4c1d95;font-size:0.85rem;margin-bottom:4px;">1926年：シュレーディンガーの波動方程式</div>
+              <div style="font-size:0.83rem;line-height:1.8;">「ド・ブロイ波を方程式で表したら？」という発想から、電子の「波動関数 ψ（プサイ）」の方程式を導出。量子力学が数学的に完成した。</div>
+            </div>
+            <div style="text-align:center;font-size:1.2rem;color:#0d9488;">↓</div>
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #059669;">
+              <div style="font-weight:800;color:#065f46;font-size:0.85rem;margin-bottom:4px;">1926年：ボルンの確率解釈</div>
+              <div style="font-size:0.83rem;line-height:1.8;">「波動関数 ψ の二乗が、電子がそこにいる<strong>確率</strong>を表す」——これが量子力学の核心へ（第5章・第6章へ）</div>
+            </div>
+          </div>
+          <div style="background:linear-gradient(135deg,#134e4a,#0d9488);color:white;border-radius:8px;padding:12px 14px;font-size:0.83rem;line-height:1.9;">
+            🔑 ド・ブロイの「詩のような仮説」が、シュレーディンガー・ハイゼンベルク・ボルンの仕事へとつながり、量子力学が完成した。1人の大学院生の着想が現代物理学の基盤を作ったのです。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. まとめ -->
+  <div class="section-card">
+    <div class="section-header sh-teal">✅ 7. 第4章のまとめ</div>
+    <div class="section-body">
+      <div class="timeline">
+        <div class="tl-item">
+          <p class="tl-year">着想</p>
+          <p class="tl-event">「光が粒子なら、電子も波では？」——逆転の発想</p>
+          <p class="tl-detail">アインシュタインの光子論（第3章）に触発されたド・ブロイの大胆な仮説。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1924年</p>
+          <p class="tl-event">ド・ブロイ、物質波仮説を博士論文で発表</p>
+          <p class="tl-detail">λ = h/mv。すべての粒子は波の性質を持つ。審査員は困惑したがアインシュタインが評価。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1927年</p>
+          <p class="tl-event">デイヴィソン＆G.P.トムソンが電子回折を実験で確認</p>
+          <p class="tl-detail">回折縞が現れ、波長はド・ブロイの式と完全一致。「電子の波」が証明された。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">説明</p>
+          <p class="tl-event">ボーアの謎「なぜ特定の軌道か」に答える</p>
+          <p class="tl-detail">電子の物質波が軌道に整数個収まる（共鳴条件）ときだけ安定。ギターの弦の共鳴と同じ。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">応用</p>
+          <p class="tl-event">電子顕微鏡・半導体技術の基盤へ</p>
+          <p class="tl-detail">λ = h/mv を応用して電子の波長を制御。光学顕微鏡の10万倍の分解能を実現。</p>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#134e4a,#0d9488);border-radius:10px;padding:14px 18px;color:white;margin-top:4px;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第5章への問い</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          「電子が波なら、電子はどこにいるのか？」<br>
+          シュレーディンガーはこの問いに答えるべく「波動方程式」を導きました。<br>
+          <strong style="color:#99f6e4;">次章では「電子の波 = 確率の波」という量子力学の核心へ迫ります。</strong>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <button class="ch-nav-btn" onclick="alert('quantum_ch3.htmlを開いてください')">← 第3章に戻る</button>
+        <button class="ch-nav-btn primary" onclick="alert('第5章は準備中です')">第5章へ進む →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-learn -->
+
+
+<!-- ========== FILL ========== -->
+<div id="tab-fill" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-amber">✏️ 穴埋めチャレンジ</div>
+    <div class="section-body">
+      <div class="timer-row">
+        <span class="timer-display" id="timerDisp">00:00</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnStart" onclick="startChallenge()">▶ スタート</button>
+          <button class="btn btn-amber" id="btnHint" onclick="showHint()" style="display:none;">💡 ヒント</button>
+          <button class="btn btn-gray" id="btnReset" onclick="resetChallenge()" style="display:none;">↺ リセット</button>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 10 正解</div>
+      <div class="word-bank hidden" id="wordBank"></div>
+
+      <div class="fill-text" id="fillText" style="margin-top:16px;line-height:3.2;">
+        1924年、フランスの<span class="blank" data-ans="ド・ブロイ">ド・ブロイ</span>は
+        「すべての粒子は<span class="blank" data-ans="波">波</span>の性質を持つ」という仮説を発表した。
+        この波を「<span class="blank" data-ans="物質波">物質波</span>」と呼ぶ。<br><br>
+
+        物質波の波長は <span class="blank" data-ans="λ = h/mv">λ = h/mv</span> で表される。
+        質量が<span class="blank" data-ans="大きい">大きい</span>ほど波長は短くなるため、
+        日常の物体では波の性質は観測<span class="blank" data-ans="できない">できない</span>。<br><br>
+
+        1927年、<span class="blank" data-ans="デイヴィソン">デイヴィソン</span>らの実験で
+        電子線が結晶に当たると<span class="blank" data-ans="回折縞">回折縞</span>が現れ、
+        電子の波動性が実証された。<br><br>
+
+        ボーアの原子模型で「電子が特定の軌道しか取れない」理由は、
+        電子の物質波が軌道の<span class="blank" data-ans="円周">円周</span>にちょうど
+        整数個収まる「<span class="blank" data-ans="共鳴">共鳴</span>」条件を満たすときだけ
+        安定するためである。
+      </div>
+
+      <div class="score-board" id="scoreBoard" style="display:none;">
+        <div class="score-item"><div class="score-num" id="scoreCorrect">0</div><div class="score-sub">正解</div></div>
+        <div class="score-item"><div class="score-num" id="scoreMiss">0</div><div class="score-sub">ミス</div></div>
+        <div class="score-item"><div class="score-num" id="scoreTime">0:00</div><div class="score-sub">タイム</div></div>
+        <div class="grade-badge grade-A" id="gradeBadge">A</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== QUIZ ========== -->
+<div id="tab-quiz" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-blue">🔬 確認テスト（全6問）</div>
+    <div class="section-body">
+      <div id="quizContainer"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-gray" onclick="resetQuiz()">↺ もう一度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FLASH CARD ========== -->
+<div id="tab-flash" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-teal">🃏 フラッシュカード（全8枚）</div>
+    <div class="section-body">
+      <div class="fc-speed-row">
+        <span class="fc-speed-lbl">自動めくり：</span>
+        <button class="fc-speed-btn active" id="fcBtn0" onclick="setFcSpeed(0)">手動</button>
+        <button class="fc-speed-btn" id="fcBtn1" onclick="setFcSpeed(1)">1秒</button>
+        <button class="fc-speed-btn" id="fcBtn2" onclick="setFcSpeed(2)">2秒</button>
+        <button class="fc-speed-btn" id="fcBtn3" onclick="setFcSpeed(3)">3秒</button>
+        <button class="fc-play-btn" id="fcPlayBtn" onclick="toggleFcAuto()">▶ 再生</button>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc-inner" id="fcInner" onclick="flipFc()">
+          <div class="fc-face">
+            <p class="fc-tag">問い</p>
+            <p class="fc-q" id="fcQ"></p>
+            <span class="fc-hint">クリックして答えを見る</span>
+          </div>
+          <div class="fc-face fc-back-face">
+            <p class="fc-tag">答え</p>
+            <p class="fc-a" id="fcA"></p>
+            <span class="fc-hint">クリックして問いに戻る</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-progress"><div class="fc-bar" id="fcBar" style="width:0%"></div></div>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" onclick="fcMove(-1)">← 前へ</button>
+        <span class="fc-counter" id="fcCounter">1 / 8</span>
+        <button class="fc-nav-btn" onclick="fcMove(1)">次へ →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===== TAB =====
+function showTab(id,e){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  e.target.classList.add('active');
+}
+
+// ===== INLINE QUIZ =====
+var qMsgs={
+  lambda:{ok:'✅ 正解！λ = h/mv なので質量 m が大きいほど λ（波長）は短くなります。日常の物体では極端に短くなり、観測不可能になります。',
+          ng:'❌ 不正解。正解は「短くなる」です。λ = h/mv で m が分母にあるので、質量が大きいほど波長は短くなります。'},
+  diff:{ok:'✅ 正解！回折縞（干渉縞）は波にしか現れない現象です。これが電子の波動性の直接的な証拠になりました。',
+        ng:'❌ 不正解。正解は「回折縞（干渉縞）が現れたこと」です。回折・干渉は波の性質であり、これが電子の波動性の証拠です。'}
+};
+function qAns(id,chosen,correct){
+  var opts=document.querySelectorAll('#q_'+id+'_opts button');
+  var fb=document.getElementById('q_'+id+'_fb');
+  opts.forEach(function(b){b.disabled=true;b.style.pointerEvents='none';});
+  var isOk=chosen===correct;
+  opts.forEach(function(b){
+    if(b.textContent.trim()===correct){b.style.background='#dcfce7';b.style.borderColor='#059669';b.style.color='#166534';}
+    else if(b.textContent.trim()===chosen&&!isOk){b.style.background='#fef2f2';b.style.borderColor='#dc2626';b.style.color='#dc2626';}
+  });
+  fb.style.display='block';
+  fb.style.background=isOk?'#dcfce7':'#fef2f2';
+  fb.style.borderLeft='4px solid '+(isOk?'#059669':'#dc2626');
+  fb.innerHTML='<div style="font-weight:700;color:'+(isOk?'#065f46':'#dc2626')+';">'+(qMsgs[id]?(isOk?qMsgs[id].ok:qMsgs[id].ng):'')+'</div>';
+  if(isOk) launchConfetti(5);
+}
+
+// ===== DEEP TOGGLE =====
+function toggleDeep(id){
+  var body=document.getElementById(id+'Body');
+  var arrow=document.getElementById(id+'Arrow');
+  if(!body)return;
+  var open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  if(arrow)arrow.style.transform=open?'':'rotate(180deg)';
+}
+
+// ===== FILL BLANK =====
+var WORDS=['ド・ブロイ','波','物質波','λ = h/mv','大きい','できない','デイヴィソン','回折縞','円周','共鳴'];
+var timerInterval=null,timerSeconds=0,timerRunning=false,totalBlanks=0,correctCount=0,missCount=0,activeBlank=null;
+function updateTimer(){timerSeconds++;var m=Math.floor(timerSeconds/60).toString().padStart(2,'0');var s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisp').textContent=m+':'+s;}
+function startChallenge(){
+  timerSeconds=0;correctCount=0;missCount=0;activeBlank=null;
+  document.getElementById('scoreBoard').style.display='none';
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnHint').style.display='';
+  document.getElementById('btnReset').style.display='';
+  var blanks=document.querySelectorAll('#fillText .blank');
+  totalBlanks=blanks.length;
+  blanks.forEach(function(b){b.classList.remove('revealed');b.classList.add('hidden');b.dataset.done='false';b.style.boxShadow='';b.style.cursor='pointer';b.onclick=function(){selectBlank(b);};});
+  var allW=WORDS.slice().sort(function(){return Math.random()-0.5;});
+  var wb=document.getElementById('wordBank');wb.innerHTML='';wb.classList.remove('hidden');
+  allW.forEach(function(w){var chip=document.createElement('span');chip.className='word-chip';chip.textContent=w;chip.onclick=function(){fillWithWord(w,chip);};wb.appendChild(chip);});
+  updateProgress();
+  if(timerInterval)clearInterval(timerInterval);
+  timerRunning=true;
+  timerInterval=setInterval(function(){if(timerRunning)updateTimer();},1000);
+}
+function selectBlank(b){if(b.dataset.done==='true')return;document.querySelectorAll('#fillText .blank').forEach(function(el){if(el.dataset.done!=='true')el.style.boxShadow='';});activeBlank=b;b.style.boxShadow='0 0 0 3px #0d9488';}
+function fillWithWord(word,chip){
+  if(!activeBlank){var bl=document.querySelectorAll('#fillText .blank');for(var i=0;i<bl.length;i++){if(bl[i].dataset.done!=='true'){activeBlank=bl[i];break;}}}
+  if(!activeBlank)return;
+  if(word===activeBlank.dataset.ans){activeBlank.textContent=word;activeBlank.classList.remove('hidden');activeBlank.classList.add('revealed');activeBlank.dataset.done='true';activeBlank.style.boxShadow='';activeBlank.onclick=null;activeBlank.style.cursor='default';correctCount++;chip.style.opacity='0.35';chip.style.pointerEvents='none';launchConfetti(3);activeBlank=null;}
+  else{missCount++;var prev=activeBlank;prev.style.boxShadow='0 0 0 3px #dc2626';setTimeout(function(){if(prev.dataset.done!=='true')prev.style.boxShadow='0 0 0 3px #0d9488';},600);}
+  updateProgress();
+  if(correctCount===totalBlanks)finishChallenge();
+}
+function updateProgress(){var pct=totalBlanks>0?Math.round(correctCount/totalBlanks*100):0;document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressLabel').textContent=correctCount+' / '+totalBlanks+' 正解';}
+function showHint(){timerRunning=false;document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden');b.classList.add('revealed');});}
+function resetChallenge(){clearInterval(timerInterval);timerRunning=false;timerSeconds=0;activeBlank=null;document.getElementById('timerDisp').textContent='00:00';document.getElementById('progressBar').style.width='0%';document.getElementById('progressLabel').textContent='0 / 10 正解';document.getElementById('btnStart').style.display='';document.getElementById('btnHint').style.display='none';document.getElementById('btnReset').style.display='none';document.getElementById('wordBank').classList.add('hidden');document.getElementById('scoreBoard').style.display='none';document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden','revealed');b.style.boxShadow='';b.style.cursor='default';b.onclick=null;b.dataset.done='false';});}
+function finishChallenge(){timerRunning=false;clearInterval(timerInterval);document.getElementById('wordBank').classList.add('hidden');var m=Math.floor(timerSeconds/60);var s=timerSeconds%60;document.getElementById('scoreCorrect').textContent=correctCount;document.getElementById('scoreMiss').textContent=missCount;document.getElementById('scoreTime').textContent=m+':'+s.toString().padStart(2,'0');var acc=correctCount/Math.max(1,correctCount+missCount);var grade,gc;if(acc>=0.9&&timerSeconds<120){grade='A';gc='grade-A';launchConfetti(30);}else if(acc>=0.7){grade='B';gc='grade-B';}else{grade='C';gc='grade-C';}var gb=document.getElementById('gradeBadge');gb.textContent=grade;gb.className='grade-badge '+gc;document.getElementById('scoreBoard').style.display='flex';}
+
+// ===== QUIZ =====
+var quizData=[
+  {q:'ド・ブロイの物質波仮説を一言で表すと？',opts:['光は粒子である','すべての粒子は波の性質を持つ','電子は存在しない','波は粒子より速い'],ans:1,exp:'ド・ブロイは1924年の博士論文で「すべての粒子は波の性質を持つ」と提唱しました。この波を物質波（ド・ブロイ波）と呼びます。'},
+  {q:'物質波の波長を表す式として正しいものはどれか？',opts:['λ = mc²','λ = h/mv','λ = hν','λ = E/c'],ans:1,exp:'λ = h/mv が物質波の式です。h はプランク定数、m は質量、v は速度です。運動量 p = mv を使うと λ = h/p とも書けます。'},
+  {q:'野球ボールに物質波があるにも関わらず波の性質が観測できない理由は？',opts:['野球ボールには電子がないから','プランク定数が極めて小さいため、波長が観測不可能なほど短くなるから','波は固体を通り抜けられないから','ボールが速く動きすぎるから'],ans:1,exp:'h = 6.626×10⁻³⁴ J·s という極めて小さい値のため、質量の大きい物体では波長が10⁻³⁴ m程度になり観測不可能です。'},
+  {q:'1927年、電子の波動性を実験で最初に証明したのは誰か？',opts:['ボーア＆アインシュタイン','シュレーディンガー＆ハイゼンベルク','デイヴィソン＆G.P.トムソン','キュリー＆ラザフォード'],ans:2,exp:'デイヴィソン＆ガーマー（米）およびG.P.トムソン（英）が1927年に独立して電子回折を実証しました。波長はド・ブロイの式と一致。'},
+  {q:'ド・ブロイの物質波は「ボーアの原子模型」のどんな謎を解決したか？',opts:['なぜ電子が核に落ちないか','なぜ電子が特定の軌道しか取れないか','なぜ電子は負の電荷を持つか','なぜ水素原子は1個の電子しかないか'],ans:1,exp:'物質波が軌道の円周にちょうど整数個収まる（共鳴条件）ときだけ安定するため、軌道が「飛び飛び」になります。これがボーアの謎への物理的な答えです。'},
+  {q:'電子顕微鏡が光学顕微鏡より高分解能な理由は？',opts:['電子の方が光より速いから','電子を加速すると波長が光より格段に短くなるから','電子は色を持たないから','電子は真空中でしか使えないから'],ans:1,exp:'λ = h/mv で電子を高電圧加速すると λ ≈ 0.004 nm（可視光の約10万分の1）になります。波長が短いほど細かく見えるため、電子顕微鏡は原子レベルの観察が可能です。'},
+];
+var quizState=[];
+function buildQuiz(){
+  quizState=quizData.map(function(){return{answered:false};});
+  var c=document.getElementById('quizContainer');
+  c.innerHTML=quizData.map(function(q,qi){
+    return '<div class="quiz-card" id="qc'+qi+'"><div class="quiz-q">Q'+(qi+1)+'. '+q.q+'</div><div class="quiz-opts">'+
+      q.opts.map(function(opt,oi){return '<button class="quiz-opt" onclick="answerQuiz('+qi+','+oi+')">'+opt+'</button>';}).join('')+
+      '</div><div class="quiz-feedback" id="qf'+qi+'"></div></div>';
+  }).join('');
+}
+function answerQuiz(qi,oi){
+  if(quizState[qi].answered)return;
+  quizState[qi].answered=true;
+  var q=quizData[qi];
+  var opts=document.querySelectorAll('#qc'+qi+' .quiz-opt');
+  var fb=document.getElementById('qf'+qi);
+  opts.forEach(function(o){o.disabled=true;});
+  if(oi===q.ans){opts[oi].classList.add('correct');fb.className='quiz-feedback show ok';fb.textContent='✅ 正解！ '+q.exp;launchConfetti(5);}
+  else{opts[oi].classList.add('wrong');opts[q.ans].classList.add('correct');fb.className='quiz-feedback show ng';fb.textContent='❌ 不正解。正解は「'+q.opts[q.ans]+'」。'+q.exp;}
+}
+function resetQuiz(){buildQuiz();}
+
+// ===== FLASH CARD =====
+var fcCards=[
+  {q:'ド・ブロイの物質波仮説とは？',a:'1924年に提唱。「すべての粒子は波の性質を持つ」。光が粒子の性質を持つなら、電子も波の性質を持つはずという逆転の発想。'},
+  {q:'物質波の式 λ = h/mv の各記号の意味は？',a:'λ = 物質波の波長、h = プランク定数（6.626×10⁻³⁴ J·s）、m = 粒子の質量、v = 粒子の速度。運動量 p = mv を使うと λ = h/p。'},
+  {q:'なぜ日常の物体に波の性質が観測できないのか？',a:'h が極めて小さいため、質量の大きい物体では λ が10⁻³⁴ m程度になる。これは原子核（10⁻¹⁵ m）の10²⁰分の1で絶対に観測不可能。'},
+  {q:'1927年の電子回折実験とは？何が証明されたか？',a:'デイヴィソン＆G.P.トムソンが結晶に電子線を当て回折縞を観測。波長はλ = h/mvと一致。電子の波動性が実証された。'},
+  {q:'電子の波長の目安はどれくらいか？',a:'加速電圧により異なるが、数keV程度の電子でλ ≈ 0.01〜0.1 nm（原子サイズ）。これが電子顕微鏡の高分解能の理由。'},
+  {q:'ド・ブロイの物質波はボーアの原子模型とどう関係するか？',a:'電子の物質波が軌道の円周にちょうど整数倍収まる（共鳴条件：2πr = nλ）ときだけ安定。これが「なぜ特定の軌道しかないか」への答え。'},
+  {q:'電子顕微鏡の原理を物質波で説明せよ。',a:'電子を高電圧加速→速度v増加→λ = h/mvでλが短くなる→可視光（400-700nm）より格段に短い波長で観察→原子レベルの分解能。'},
+  {q:'G.P.トムソンの父J.J.トムソンとの有名な対照は？',a:'父（J.J.トムソン）は電子が粒子であることを発見しノーベル賞。息子（G.P.トムソン）は電子が波であることを発見しノーベル賞。同じ電子で逆の性質を証明した親子。'},
+];
+var fcIdx=0,fcFlipped=false,fcTimer=null,fcSpeed=0;
+function fcRender(){var c=fcCards[fcIdx];document.getElementById('fcQ').textContent=c.q;document.getElementById('fcA').textContent=c.a;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');document.getElementById('fcCounter').textContent=(fcIdx+1)+' / '+fcCards.length;document.getElementById('fcBar').style.width=Math.round(fcIdx/(fcCards.length-1)*100)+'%';}
+function flipFc(){fcFlipped=!fcFlipped;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');}
+function fcMove(dir){stopFcAuto();fcFlipped=false;fcIdx=(fcIdx+dir+fcCards.length)%fcCards.length;fcRender();}
+function setFcSpeed(s){fcSpeed=s;stopFcAuto();[0,1,2,3].forEach(function(i){document.getElementById('fcBtn'+i).classList.toggle('active',i===s);});fcRender();}
+function stopFcAuto(){if(fcTimer){clearInterval(fcTimer);fcTimer=null;}document.getElementById('fcPlayBtn').textContent='▶ 再生';document.getElementById('fcPlayBtn').classList.remove('stop');}
+function toggleFcAuto(){if(fcTimer){stopFcAuto();return;}if(fcSpeed===0)return;document.getElementById('fcPlayBtn').textContent='■ 停止';document.getElementById('fcPlayBtn').classList.add('stop');fcTimer=setInterval(function(){fcFlipped=false;fcIdx=(fcIdx+1)%fcCards.length;fcRender();if(fcIdx===0){stopFcAuto();}},fcSpeed*1000);}
+
+// ===== CONFETTI =====
+function launchConfetti(n){var colors=['#99f6e4','#60a5fa','#34d399','#f87171','#a78bfa'];for(var i=0;i<n;i++){var el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(el);setTimeout(function(e){return function(){e.remove();};}(el),2000);}}
+
+buildQuiz();
+fcRender();
+</script>
+</body>
+</html>

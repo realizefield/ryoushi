@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学への道 第6章</title>
+<style>
+  :root {
+    --primary:#9333ea; --primary-dark:#7e22ce;
+    --accent:#059669; --accent2:#d97706; --accent3:#2563eb;
+    --danger:#dc2626; --bg:#faf5ff; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --yellow-hint:#fef9c3; --blank-border:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#581c87,#9333ea);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.15);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#e9d5ff;}
+  .header-sub{font-size:0.75rem;opacity:0.8;}
+  .chapter-title-bar{padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .chapter-badge{background:#e9d5ff;color:#581c87;font-weight:900;font-size:0.75rem;padding:3px 10px;border-radius:20px;}
+  .chapter-title-text{font-size:1.1rem;font-weight:700;}
+  .tab-bar{display:flex;background:white;border-bottom:2px solid var(--border);overflow-x:auto;padding:0 16px;gap:4px;}
+  .tab-btn{padding:10px 16px;border:none;background:none;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit;}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab-btn:hover{color:var(--primary);}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+  .tab-content{display:none;}.tab-content.active{display:block;}
+  .section-card{background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);margin-bottom:20px;overflow:hidden;}
+  .section-header{padding:14px 20px;font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .sh-blue{background:#eff6ff;border-left:4px solid #2563eb;color:#1e40af;}
+  .sh-green{background:#ecfdf5;border-left:4px solid #059669;color:#065f46;}
+  .sh-amber{background:#fffbeb;border-left:4px solid #d97706;color:#92400e;}
+  .sh-purple{background:#f5f3ff;border-left:4px solid #7c3aed;color:#4c1d95;}
+  .sh-red{background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b;}
+  .sh-violet{background:#faf5ff;border-left:4px solid #9333ea;color:#581c87;}
+  .sh-teal{background:#f0fdfa;border-left:4px solid #0d9488;color:#134e4a;}
+  .section-body{padding:18px 20px;}
+  .text-block{font-size:0.92rem;line-height:1.9;margin-bottom:12px;}
+  .key-box{background:#faf5ff;border:2px solid #d8b4fe;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .key-box .box-label{font-weight:800;color:#7e22ce;font-size:0.82rem;margin-bottom:6px;}
+  .important-box{background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .important-box .box-label{font-weight:800;color:var(--danger);font-size:0.82rem;margin-bottom:6px;}
+  .green-box{background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .green-box .box-label{font-weight:800;color:#065f46;font-size:0.82rem;margin-bottom:6px;}
+  .amber-box{background:#fffbeb;border:2px solid #fcd34d;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .amber-box .box-label{font-weight:800;color:#92400e;font-size:0.82rem;margin-bottom:6px;}
+  .note-block{background:#faf5ff;border-left:3px solid #9333ea;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .warn-block{background:#fff7ed;border-left:3px solid #d97706;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .chem-table{width:100%;border-collapse:collapse;font-size:0.87rem;margin:12px 0;}
+  .chem-table th{background:#581c87;color:white;padding:8px 12px;text-align:center;font-weight:700;}
+  .chem-table td{padding:8px 12px;border:1px solid #e9d5ff;text-align:center;line-height:1.7;}
+  .chem-table tr:nth-child(even) td{background:#faf5ff;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr;}}
+  .step-num-badge{display:inline-flex;align-items:center;justify-content:center;background:#9333ea;color:white;border-radius:50%;width:22px;height:22px;font-size:0.72rem;font-weight:800;flex-shrink:0;margin-right:6px;}
+  .timeline{padding-left:22px;position:relative;margin:14px 0;}
+  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,#9333ea,#2563eb);}
+  .tl-item{position:relative;margin-bottom:18px;}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:11px;height:11px;border-radius:50%;background:white;border:2.5px solid #9333ea;}
+  .tl-year{font-size:0.75rem;font-weight:800;color:#9333ea;margin-bottom:2px;}
+  .tl-event{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+  .tl-detail{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+  /* FILL */
+  .fill-text{font-size:0.92rem;line-height:2.4;}
+  .blank{display:inline-block;min-width:80px;padding:2px 8px;border-radius:4px;border-bottom:2px solid var(--blank-border);background:var(--yellow-hint);color:#92400e;font-weight:700;text-align:center;transition:all 0.3s;cursor:default;}
+  .blank.hidden{color:transparent;background:#e5e7eb;border-bottom-color:#9ca3af;}
+  .blank.revealed{background:#dcfce7;color:#166534;border-bottom-color:#059669;}
+  .btn{padding:7px 16px;border-radius:6px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.18s;font-family:inherit;}
+  .btn-primary{background:#9333ea;color:white;}.btn-primary:hover{background:#7e22ce;}
+  .btn-amber{background:#d97706;color:white;}.btn-amber:hover{background:#b45309;}
+  .btn-gray{background:#94a3b8;color:white;}.btn-gray:hover{background:#64748b;}
+  .word-bank{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:10px 12px;background:#f1f5f9;border-radius:8px;min-height:38px;}
+  .word-bank.hidden{display:none;}
+  .word-chip{background:white;border:1.5px solid #cbd5e1;border-radius:4px;padding:2px 10px;font-weight:600;cursor:pointer;font-size:0.85rem;}
+  .word-chip:hover{background:#faf5ff;border-color:#9333ea;}
+  .progress-bar-wrap{background:#e2e8f0;border-radius:99px;height:7px;margin:8px 0 4px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:#9333ea;border-radius:99px;transition:width 0.4s;}
+  .progress-label{font-size:0.78rem;color:var(--muted);}
+  .timer-display{font-size:1.1rem;font-weight:800;color:#9333ea;font-variant-numeric:tabular-nums;}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .score-board{background:linear-gradient(135deg,#581c87,#9333ea);color:white;border-radius:10px;padding:14px 18px;margin-top:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .score-item{text-align:center;}.score-num{font-size:1.6rem;font-weight:900;}.score-sub{font-size:0.72rem;opacity:0.8;}
+  .grade-badge{font-size:2rem;font-weight:900;padding:6px 16px;border-radius:8px;margin-left:auto;}
+  .grade-A{background:#e9d5ff;color:#581c87;}.grade-B{background:#d8b4fe;color:#581c87;}.grade-C{background:#94a3b8;color:white;}
+  /* QUIZ */
+  .quiz-card{border:2px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;}
+  .quiz-q{font-weight:700;font-size:0.9rem;margin-bottom:12px;line-height:1.7;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:9px 14px;border:2px solid var(--border);border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all 0.15s;background:white;font-family:inherit;text-align:left;}
+  .quiz-opt:hover{border-color:#9333ea;background:#faf5ff;}
+  .quiz-opt.correct{background:#dcfce7;border-color:#059669;color:#166534;font-weight:700;}
+  .quiz-opt.wrong{background:#fef2f2;border-color:#dc2626;color:#dc2626;}
+  .quiz-feedback{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.85rem;display:none;font-weight:600;line-height:1.8;}
+  .quiz-feedback.show{display:block;}.quiz-feedback.ok{background:#dcfce7;color:#166534;}.quiz-feedback.ng{background:#fef2f2;color:#dc2626;}
+  /* FC */
+  .fc-wrap{perspective:900px;margin:10px 0;}
+  .fc-inner{position:relative;min-height:110px;transform-style:preserve-3d;transition:transform 0.4s ease;cursor:pointer;}
+  .fc-inner.flipped{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;background:white;border:2px solid var(--border);border-radius:10px;padding:16px 18px 36px;min-height:110px;}
+  .fc-back-face{transform:rotateY(180deg);background:#faf5ff;border-color:#d8b4fe;}
+  .fc-tag{font-size:0.75rem;color:var(--muted);margin-bottom:6px;}
+  .fc-q{font-size:0.95rem;font-weight:700;line-height:1.6;}
+  .fc-a{font-size:0.88rem;color:#581c87;line-height:1.8;}
+  .fc-hint{position:absolute;bottom:10px;right:14px;font-size:0.72rem;color:var(--muted);}
+  .fc-nav{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .fc-nav-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:0.82rem;cursor:pointer;font-family:inherit;}
+  .fc-nav-btn:hover{background:#faf5ff;}
+  .fc-counter{flex:1;text-align:center;font-size:0.8rem;color:var(--muted);}
+  .fc-progress{height:5px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden;}
+  .fc-bar{height:100%;background:#9333ea;border-radius:99px;transition:width 0.3s;}
+  .fc-speed-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .fc-speed-lbl{font-size:0.78rem;color:var(--muted);}
+  .fc-speed-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted);}
+  .fc-speed-btn.active{background:#faf5ff;border-color:#9333ea;color:#581c87;}
+  .fc-play-btn{background:#9333ea;color:white;border:none;border-radius:6px;padding:4px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .fc-play-btn.stop{background:#dc2626;}
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-out forwards;pointer-events:none;z-index:9999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+  .chapter-nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .ch-nav-btn{padding:8px 18px;border-radius:8px;border:2px solid #9333ea;background:white;color:#581c87;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:all .2s;}
+  .ch-nav-btn:hover{background:#faf5ff;}
+  .ch-nav-btn.primary{background:#9333ea;color:white;}
+  .ch-nav-btn.primary:hover{background:#7e22ce;}
+  /* シミュレーター */
+  .sim-wrap{background:#0f172a;border-radius:12px;padding:16px 18px;margin:12px 0;}
+  .sim-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .sim-ctrl{flex:1;min-width:160px;}
+  .sim-lbl{font-size:0.75rem;color:#94a3b8;margin-bottom:4px;}
+  .sim-range{width:100%;accent-color:#a78bfa;}
+  .sim-val{font-size:0.8rem;font-weight:700;color:#e9d5ff;margin-top:2px;}
+  .sim-canvas-wrap{background:#1e293b;border-radius:8px;overflow:hidden;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 量子力学への道</div>
+  </div>
+  <div class="chapter-title-bar">
+    <span class="chapter-badge">第6章</span>
+    <span class="chapter-title-text">不確定性原理 ／ 知ることの根本的な限界</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('learn',event)">📖 学習</button>
+  <button class="tab-btn" onclick="showTab('sim',event)">🔬 シミュレーター</button>
+  <button class="tab-btn" onclick="showTab('fill',event)">✏️ 穴埋め</button>
+  <button class="tab-btn" onclick="showTab('quiz',event)">🔬 確認テスト</button>
+  <button class="tab-btn" onclick="showTab('flash',event)">🃏 フラッシュカード</button>
+</div>
+
+<main>
+
+<!-- ========== LEARN ========== -->
+<div id="tab-learn" class="tab-content active">
+
+  <!-- 前章の復習 -->
+  <div class="section-card">
+    <div class="section-header sh-blue">🔁 前章の復習——ここから始まる</div>
+    <div class="section-body">
+      <div class="text-block">第5章ではシュレーディンガーの波動方程式と、ボルンの「|ψ|² = 確率密度」という解釈を学びました。電子は観測前に複数の場所に同時に存在（重ね合わせ）しています。この章では、その「確率的な性質」がなぜ生まれるのかを掘り下げます。</div>
+      <div style="background:linear-gradient(135deg,#581c87,#9333ea);border-radius:10px;padding:14px 18px;color:white;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第6章で学ぶこと</div>
+        <div style="font-size:0.88rem;line-height:2.1;">
+          🔭 ハイゼンベルクが不確定性原理を発見（1927年）<br>
+          📐 Δx・Δp ≥ ℏ/2 の意味を理解する<br>
+          🧪 「測定が現実を乱す」という直感的説明と、その限界<br>
+          🌊 波の性質から不確定性原理を導く（本質的な理由）<br>
+          🌌 不確定性原理が支える「原子の安定性」
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. ハイゼンベルクとは -->
+  <div class="section-card">
+    <div class="section-header sh-violet">👨‍🔬 1. ハイゼンベルク——最年少の革命家</div>
+    <div class="section-body">
+      <div style="background:#faf5ff;border:2px solid #d8b4fe;border-radius:10px;padding:14px 18px;margin-bottom:14px;">
+        <div style="font-weight:800;color:#581c87;font-size:0.88rem;margin-bottom:8px;">👨‍🔬 ヴェルナー・ハイゼンベルク（Werner Heisenberg）</div>
+        <div class="two-col">
+          <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+            生涯：1901〜1976年（ドイツ）<br>
+            量子力学を確立した物理学者の中で最年少。<br>
+            1925年、<strong>わずか23歳</strong>で行列力学（量子力学の最初の完全な定式化）を発表。
+          </div>
+          <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+            1927年に不確定性原理を提唱。<br>
+            1932年、<strong>ノーベル物理学賞受賞</strong>（31歳——史上最年少クラス）。<br>
+            ボーアの弟子として量子力学の基礎を築いた。
+          </div>
+        </div>
+      </div>
+
+      <div class="amber-box">
+        <div class="box-label">💭 ハイゼンベルクの根本的な問い</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          「電子の軌道を観測しようとすると、電子の動きが変わってしまう。<br>
+          もしかして——<strong>電子の位置と速度を同時に正確に知ることは、原理的に不可能なのではないか？</strong>」
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 不確定性原理 -->
+  <div class="section-card">
+    <div class="section-header sh-violet">📐 2. 不確定性原理——式の意味</div>
+    <div class="section-body">
+      <div class="text-block">1927年、ハイゼンベルクは次の原理を発表しました。</div>
+
+      <!-- メイン式 -->
+      <div style="background:#1e293b;border-radius:10px;padding:18px 20px;margin:12px 0;text-align:center;">
+        <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:10px;">ハイゼンベルクの不確定性原理</div>
+        <div style="font-size:1.8rem;font-weight:900;color:#e9d5ff;font-family:'Courier New',monospace;letter-spacing:3px;margin-bottom:12px;">
+          Δx · Δp ≥ ℏ/2
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:0.82rem;">
+          <div style="background:#334155;border-radius:6px;padding:10px;text-align:center;">
+            <div style="color:#e9d5ff;font-weight:800;margin-bottom:4px;font-style:italic;">Δx</div>
+            <div style="color:#cbd5e1;line-height:1.7;">位置の<br>不確かさ</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:10px;text-align:center;">
+            <div style="color:#fbbf24;font-weight:800;margin-bottom:4px;font-style:italic;">Δp</div>
+            <div style="color:#cbd5e1;line-height:1.7;">運動量の<br>不確かさ</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:10px;text-align:center;">
+            <div style="color:#86efac;font-weight:800;margin-bottom:4px;font-style:italic;">ℏ/2</div>
+            <div style="color:#cbd5e1;line-height:1.7;">換算プランク定数<br>の半分（極小）</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:0.8rem;color:#94a3b8;">
+          ℏ（エイチバー）= h/2π = 1.055 × 10⁻³⁴ J·s
+        </div>
+      </div>
+
+      <!-- 意味の説明 -->
+      <div style="font-weight:800;font-size:0.88rem;margin:14px 0 8px;">この式が言っていること</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <div style="background:#faf5ff;border-radius:8px;padding:12px 14px;border-left:3px solid #9333ea;">
+          <div style="font-size:0.85rem;font-weight:800;color:#581c87;margin-bottom:4px;">✅ 位置を正確に知ろうとすると…</div>
+          <div style="font-size:0.83rem;line-height:1.8;">Δx を小さくする（位置を精密に測る）ほど、Δp が大きくなる（運動量＝速さの向きが不確かになる）。</div>
+        </div>
+        <div style="background:#faf5ff;border-radius:8px;padding:12px 14px;border-left:3px solid #9333ea;">
+          <div style="font-size:0.85rem;font-weight:800;color:#581c87;margin-bottom:4px;">✅ 速さを正確に知ろうとすると…</div>
+          <div style="font-size:0.83rem;line-height:1.8;">Δp を小さくする（運動量を精密に測る）ほど、Δx が大きくなる（どこにいるかが不確かになる）。</div>
+        </div>
+        <div style="background:#fef2f2;border-radius:8px;padding:12px 14px;border-left:3px solid #dc2626;">
+          <div style="font-size:0.85rem;font-weight:800;color:#991b1b;margin-bottom:4px;">❌ 両方を同時に正確にすることはできない</div>
+          <div style="font-size:0.83rem;line-height:1.8;">Δx × Δp の積は必ず ℏ/2 以上になる。これは測定技術の問題ではなく、<strong>自然の根本的な性質</strong>。</div>
+        </div>
+      </div>
+
+      <!-- クイック確認 -->
+      <div style="background:#faf5ff;border:2px solid #d8b4fe;border-radius:10px;overflow:hidden;">
+        <div style="background:#9333ea;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;">電子の位置を極めて正確に測定すると、運動量はどうなるか？</div>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="q_hup_opts">
+            <button onclick="qAns('hup','より正確になる','非常に不確かになる')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">より正確になる</button>
+            <button onclick="qAns('hup','非常に不確かになる','非常に不確かになる')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">非常に不確かになる</button>
+            <button onclick="qAns('hup','変わらない','非常に不確かになる')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">変わらない</button>
+            <button onclick="qAns('hup','ゼロになる','非常に不確かになる')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">ゼロになる</button>
+          </div>
+          <div id="q_hup_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 直感的な理解（光子による観測） -->
+  <div class="section-card">
+    <div class="section-header sh-amber">🔦 3. 「測定が現実を乱す」——直感的な説明</div>
+    <div class="section-body">
+      <div class="text-block">なぜ位置と運動量を同時に正確に測れないのか。まず直感的な説明を見てみましょう。</div>
+
+      <!-- 思考実験の図 -->
+      <div style="background:#1e293b;border-radius:12px;padding:14px 18px;margin:12px 0;">
+        <div style="color:#94a3b8;font-size:0.78rem;margin-bottom:10px;font-weight:700;">ハイゼンベルクの顕微鏡（思考実験）</div>
+        <svg width="100%" viewBox="0 0 560 200" style="display:block;">
+          <defs>
+            <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <!-- 顕微鏡ラベル -->
+          <rect x="10" y="10" width="120" height="50" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+          <text x="70" y="30" text-anchor="middle" font-size="10" fill="#94a3b8">顕微鏡</text>
+          <text x="70" y="48" text-anchor="middle" font-size="9" fill="#64748b">（光子を放射）</text>
+          <!-- 光子（下向き矢印） -->
+          <line x1="70" y1="62" x2="70" y2="118" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrV)"/>
+          <path d="M55,72 Q60,64 65,72 Q70,80 75,72 Q80,64 85,72" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="92" y="90" font-size="9" fill="#a78bfa">光子（高周波）</text>
+          <text x="92" y="103" font-size="9" fill="#a78bfa">→位置が正確に</text>
+
+          <!-- 電子（中央） -->
+          <circle cx="70" cy="135" r="10" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="70" y="139" text-anchor="middle" font-size="9" fill="white" font-weight="700">e⁻</text>
+
+          <!-- 衝突後：電子が蹴られる -->
+          <line x1="80" y1="135" x2="150" y2="110" stroke="#f87171" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrV)"/>
+          <text x="155" y="106" font-size="9" fill="#f87171">電子が</text>
+          <text x="155" y="119" font-size="9" fill="#f87171">蹴られる！</text>
+          <text x="155" y="132" font-size="9" fill="#f87171">→速度が変わる</text>
+
+          <!-- 区切り線 -->
+          <line x1="270" y1="10" x2="270" y2="190" stroke="#334155" stroke-width="1" stroke-dasharray="4,3"/>
+
+          <!-- 右側：低周波の場合 -->
+          <rect x="280" y="10" width="120" height="50" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+          <text x="340" y="30" text-anchor="middle" font-size="10" fill="#94a3b8">顕微鏡</text>
+          <text x="340" y="48" text-anchor="middle" font-size="9" fill="#64748b">（光子を放射）</text>
+          <!-- 低周波光子 -->
+          <line x1="340" y1="62" x2="340" y2="118" stroke="#6ee7b7" stroke-width="1.5" marker-end="url(#arrV)"/>
+          <path d="M318,75 Q325,60 332,75 Q339,90 346,75 Q353,60 360,75" fill="none" stroke="#6ee7b7" stroke-width="1.5"/>
+          <text x="370" y="90" font-size="9" fill="#6ee7b7">光子（低周波）</text>
+          <text x="370" y="103" font-size="9" fill="#6ee7b7">→電子を蹴らない</text>
+
+          <!-- 電子（右） -->
+          <circle cx="340" cy="135" r="10" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="340" y="139" text-anchor="middle" font-size="9" fill="white" font-weight="700">e⁻</text>
+          <!-- 電子はほぼ動かない -->
+          <line x1="350" y1="133" x2="380" y2="130" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrV)"/>
+          <text x="370" y="120" font-size="9" fill="#94a3b8">速度はほぼ</text>
+          <text x="370" y="133" font-size="9" fill="#94a3b8">変わらない</text>
+
+          <!-- 問題 -->
+          <rect x="280" y="150" width="260" height="36" rx="6" fill="#7f1d1d" opacity="0.8"/>
+          <text x="410" y="164" text-anchor="middle" font-size="10" fill="#fca5a5" font-weight="700">でも波長が長い→位置が不正確！</text>
+          <text x="410" y="178" text-anchor="middle" font-size="9" fill="#fca5a5">Δx ≈ 波長 → 粗い測定しかできない</text>
+
+          <!-- 左側の結論 -->
+          <rect x="10" y="150" width="245" height="36" rx="6" fill="#581c87" opacity="0.8"/>
+          <text x="122" y="164" text-anchor="middle" font-size="10" fill="#e9d5ff" font-weight="700">高周波→位置は正確、でも電子が蹴られる</text>
+          <text x="122" y="178" text-anchor="middle" font-size="9" fill="#d8b4fe">→ Δp が大きくなる</text>
+        </svg>
+      </div>
+
+      <div class="two-col">
+        <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:12px 14px;">
+          <div style="font-weight:800;color:#991b1b;font-size:0.85rem;margin-bottom:6px;">🔴 高周波光子で位置を測る</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            短い波長 → 位置を精密に特定できる（Δx 小）<br>
+            しかし光子のエネルギーが大きい（E=hν 大）<br>
+            → 電子が大きく蹴られる → Δp 大
+          </div>
+        </div>
+        <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;">
+          <div style="font-weight:800;color:#065f46;font-size:0.85rem;margin-bottom:6px;">🟢 低周波光子で測る</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            長い波長 → 電子はほぼ蹴られない（Δp 小）<br>
+            しかし波長が長い → 位置がぼやける<br>
+            → Δx 大
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-block">
+        ⚡ ただし、これは「測定技術の限界」の説明であって、不確定性原理の本質ではありません。不確定性原理はより深い——「波の性質」から来ています（次節）。
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 波の性質からの理解（本質） -->
+  <div class="section-card">
+    <div class="section-header sh-purple">🌊 4. 本当の理由——波の性質から導かれる不確定性</div>
+    <div class="section-body">
+      <div class="text-block">不確定性原理の本質は「測定が乱す」ことではなく、<strong>電子が波の性質を持つこと自体</strong>から来ています。</div>
+
+      <!-- 波のSVG図 -->
+      <div style="background:#1e293b;border-radius:12px;padding:14px 18px;margin:12px 0;">
+        <div style="color:#94a3b8;font-size:0.78rem;margin-bottom:12px;font-weight:700;">波の「位置の確かさ」と「波長の確かさ」はトレードオフ</div>
+        <svg width="100%" viewBox="0 0 560 220" style="display:block;">
+          <!-- ケース1：波長が確かな波（広がっている） -->
+          <text x="140" y="22" text-anchor="middle" font-size="11" fill="#a78bfa" font-weight="700">波長が確か（Δλ 小）</text>
+          <text x="140" y="36" text-anchor="middle" font-size="9" fill="#94a3b8">→ 波が広がる → 位置が不確か（Δx 大）</text>
+          <!-- 規則正しい長い波 -->
+          <path d="M20,80 Q34,55 48,80 Q62,105 76,80 Q90,55 104,80 Q118,105 132,80 Q146,55 160,80 Q174,105 188,80 Q202,55 216,80 Q230,105 244,80 Q258,55 272,80" fill="none" stroke="#a78bfa" stroke-width="2"/>
+          <text x="148" y="115" text-anchor="middle" font-size="9" fill="#64748b">電子がどこにいるかわからない…</text>
+
+          <!-- 区切り線 -->
+          <line x1="0" y1="135" x2="560" y2="135" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+
+          <!-- ケース2：位置が確かな波（波束） -->
+          <text x="140" y="155" text-anchor="middle" font-size="11" fill="#34d399" font-weight="700">位置が確か（Δx 小）</text>
+          <text x="140" y="169" text-anchor="middle" font-size="9" fill="#94a3b8">→ 波束（重ね合わせ）→ 波長が不確か（Δp 大）</text>
+          <!-- 波束（局在した波） -->
+          <path d="M60,210 Q66,210 70,195 Q80,155 90,178 Q100,200 110,175 Q120,148 130,175 Q140,198 150,176 Q160,150 170,175 Q180,200 190,185 Q198,205 204,210" fill="none" stroke="#34d399" stroke-width="2"/>
+          <!-- 波束の包絡線 -->
+          <path d="M60,210 Q90,155 132,148 Q172,148 204,210" fill="none" stroke="#34d399" stroke-width="1" stroke-dasharray="4,2" opacity="0.5"/>
+          <text x="132" y="218" text-anchor="middle" font-size="9" fill="#64748b">ここにいる！でも波長が混ざっている</text>
+
+          <!-- 右側：トレードオフの矢印 -->
+          <text x="420" y="50" text-anchor="middle" font-size="12" fill="#e9d5ff" font-weight="700">波長が確か</text>
+          <text x="420" y="66" text-anchor="middle" font-size="10" fill="#94a3b8">Δλ（Δp）小</text>
+          <line x1="420" y1="75" x2="420" y2="145" stroke="#9333ea" stroke-width="2" marker-end="url(#arrV)"/>
+          <text x="460" y="112" font-size="10" fill="#9333ea">トレード</text>
+          <text x="460" y="126" font-size="10" fill="#9333ea">オフ</text>
+          <text x="420" y="158" text-anchor="middle" font-size="12" fill="#34d399" font-weight="700">位置が確か</text>
+          <text x="420" y="174" text-anchor="middle" font-size="10" fill="#94a3b8">Δx 小</text>
+          <!-- 双方向矢印ヒント -->
+          <line x1="420" y1="145" x2="420" y2="75" stroke="#9333ea" stroke-width="1" opacity="0.3" marker-end="url(#arrV)"/>
+        </svg>
+      </div>
+
+      <div class="key-box">
+        <div class="box-label">🔑 本質的な理由</div>
+        <div style="font-size:0.88rem;line-height:2.2;">
+          「位置が確定している」= 波が1か所に集まっている（波束）<br>
+          　　→ 波束は多くの波長の波の重ね合わせ → 波長（＝運動量）が不確か<br><br>
+          「運動量が確定している」= 波長が決まっている → 空間全体に広がる → 位置が不確か<br><br>
+          <strong>これは測定の問題ではなく、「波」という存在の本質的な性質。フーリエ解析と同じ数学的構造。</strong>
+        </div>
+      </div>
+
+      <!-- エネルギーと時間の不確定性 -->
+      <div style="margin-top:14px;background:#1e293b;border-radius:10px;padding:14px 18px;">
+        <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:8px;font-weight:700;">もう一つの不確定性関係</div>
+        <div style="font-size:1.2rem;font-weight:900;color:#e9d5ff;font-family:'Courier New',monospace;text-align:center;margin-bottom:8px;">
+          ΔE · Δt ≥ ℏ/2
+        </div>
+        <div style="font-size:0.83rem;color:#94a3b8;line-height:1.9;text-align:center;">
+          エネルギーの不確かさ（ΔE）と時間の不確かさ（Δt）もトレードオフ。<br>
+          「短い時間しか存在しない状態（仮想粒子）」はエネルギーが大きく不確か——<br>
+          これが核融合・化学反応の「トンネル効果」の根拠にもなっています。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 原子が安定な理由 -->
+  <div class="section-card">
+    <div class="section-header sh-green">⚛️ 5. 不確定性原理が原子を安定させる</div>
+    <div class="section-body">
+      <div class="text-block">不確定性原理は「知ることの限界」だけでなく、<strong>宇宙の構造を支えている</strong>という重要な役割があります。</div>
+
+      <div class="important-box">
+        <div class="box-label">❓ なぜ電子は原子核に落ちないのか</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          古典電磁気学では「回転する電子は電磁波を放出してエネルギーを失い、らせん状に核に落下するはず」でした（第1章の謎）。<br>
+          しかしなぜ現実の原子は安定しているのでしょう？
+        </div>
+      </div>
+
+      <!-- 説明の流れ -->
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#faf5ff;padding:10px 14px;border-radius:8px;border-left:3px solid #9333ea;">
+          <span class="step-num-badge">1</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;">「もし電子が核に近づいたら？」</div>
+            <div style="font-size:0.83rem;line-height:1.8;">位置の不確かさ Δx が非常に小さくなる（核の近く = 狭い空間に閉じ込め）。</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#faf5ff;padding:10px 14px;border-radius:8px;border-left:3px solid #9333ea;">
+          <span class="step-num-badge">2</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;">不確定性原理が働く</div>
+            <div style="font-size:0.83rem;line-height:1.8;">Δx が小さくなると、Δp が大きくなる（不確定性原理：Δx·Δp ≥ ℏ/2）。</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#faf5ff;padding:10px 14px;border-radius:8px;border-left:3px solid #9333ea;">
+          <span class="step-num-badge">3</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;">運動エネルギーが増大</div>
+            <div style="font-size:0.83rem;line-height:1.8;">Δp が大きい = 運動量が大きい = 運動エネルギーが大きい → 電子が飛び回る（核に留まれない）。</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#ecfdf5;padding:10px 14px;border-radius:8px;border-left:3px solid #059669;">
+          <span class="step-num-badge">4</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;color:#065f46;">バランスが取れたところが「軌道」</div>
+            <div style="font-size:0.83rem;line-height:1.8;">「核に近づくと運動エネルギーが増す」と「核に引き寄せられる静電引力」がつり合う半径が、安定した電子軌道です。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="green-box">
+        <div class="box-label">🌟 不確定性原理が原子の大きさを決める</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          水素原子の半径（ボーア半径：0.053 nm）は、不確定性原理と静電引力のつり合いから計算で導けます。<br>
+          もし不確定性原理がなければ、電子は核に落下し、原子は存在できません。<br>
+          <strong>不確定性原理こそが「物質の存在」を支えています。</strong>
+        </div>
+      </div>
+
+      <!-- クイック確認 -->
+      <div style="margin-top:14px;background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;overflow:hidden;">
+        <div style="background:#059669;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;">不確定性原理がなければ原子はどうなるか？</div>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="q_atom_opts">
+            <button onclick="qAns('atom','もっと大きくなる','電子が核に落下して原子が崩壊する')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">もっと大きくなる</button>
+            <button onclick="qAns('atom','電子が核に落下して原子が崩壊する','電子が核に落下して原子が崩壊する')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">電子が核に落下して原子が崩壊する</button>
+            <button onclick="qAns('atom','原子の形が変わる','電子が核に落下して原子が崩壊する')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">原子の形が変わる</button>
+            <button onclick="qAns('atom','何も変わらない','電子が核に落下して原子が崩壊する')" style="padding:8px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">何も変わらない</button>
+          </div>
+          <div id="q_atom_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 決定論への引導 -->
+  <div class="section-card">
+    <div class="section-header sh-red">🎲 6. 決定論の終わり——アインシュタインとの対決</div>
+    <div class="section-body">
+      <div class="text-block">不確定性原理は第1章で学んだ「決定論」に対する最終的な答えです。</div>
+
+      <div class="two-col">
+        <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#991b1b;font-size:0.88rem;margin-bottom:8px;">🎱 ラプラスの決定論（第1章）</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            「すべての粒子の位置と速度がわかれば、未来はすべて計算できる」<br><br>
+            前提：位置と速度を<strong>同時に</strong>完璧に知れる。
+          </div>
+        </div>
+        <div style="background:#faf5ff;border:2px solid #d8b4fe;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#581c87;font-size:0.88rem;margin-bottom:8px;">🌀 不確定性原理による反論</div>
+          <div style="font-size:0.83rem;line-height:1.85;">
+            「位置と速度（運動量）を同時に知ることは<strong>原理的に不可能</strong>」<br><br>
+            結論：決定論の前提自体が崩れる。
+          </div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#581c87,#9333ea);border-radius:10px;padding:14px 18px;color:white;margin:14px 0;">
+        <div style="font-size:0.88rem;line-height:2.1;">
+          <strong>アインシュタイン：</strong>「神はサイコロを振らない。不確定性は我々の知識の不足にすぎない。」<br>
+          <strong>ハイゼンベルク：</strong>「いいえ。不確定性は自然の本質です。どんな測定も越えられない壁があります。」<br><br>
+          <strong style="color:#e9d5ff;">最終的に実験はハイゼンベルク側に軍配を上げました（ベルの不等式の実験的検証）。</strong>
+        </div>
+      </div>
+
+      <!-- 深掘りコラム -->
+      <div style="margin-top:14px;">
+        <button onclick="toggleDeep('tunnel')" id="tunnelBtn" style="width:100%;padding:12px 16px;background:linear-gradient(135deg,#581c87,#9333ea);color:white;border:none;border-radius:10px;font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;">
+          <span>🔬 深掘り：トンネル効果——壁を通り抜ける量子の世界</span>
+          <span id="tunnelArrow" style="font-size:1.1rem;transition:transform 0.3s;">▼</span>
+        </button>
+        <div id="tunnelBody" style="display:none;background:#faf5ff;border:2px solid #d8b4fe;border-radius:0 0 10px 10px;padding:18px 20px;">
+          <div style="font-weight:800;color:#581c87;margin-bottom:12px;font-size:0.9rem;">トンネル効果——不確定性原理が生み出す不思議な現象</div>
+          <div style="font-size:0.85rem;line-height:2;margin-bottom:12px;">
+            古典力学では「エネルギーが足りなければ壁を越えられない」は絶対です。<br>
+            しかし量子力学では、粒子は「ある確率で壁をすり抜ける」——これをトンネル効果といいます。
+          </div>
+
+          <!-- トンネル効果の図 -->
+          <div style="background:#1e293b;border-radius:10px;padding:14px;margin-bottom:12px;">
+            <svg width="100%" viewBox="0 0 500 120" style="display:block;">
+              <!-- エネルギー準位 -->
+              <line x1="20" y1="50" x2="200" y2="50" stroke="#60a5fa" stroke-width="2"/>
+              <!-- 壁 -->
+              <rect x="200" y="20" width="60" height="80" rx="2" fill="#475569" opacity="0.8"/>
+              <text x="230" y="70" text-anchor="middle" font-size="9" fill="#94a3b8">壁</text>
+              <text x="230" y="85" text-anchor="middle" font-size="8" fill="#64748b">（高いポテンシャル）</text>
+              <!-- 壁の向こう -->
+              <line x1="260" y1="50" x2="480" y2="50" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+              <!-- 粒子（古典）：壁で止まる -->
+              <circle cx="130" cy="50" r="8" fill="#fbbf24"/>
+              <line x1="138" y1="50" x2="192" y2="50" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrV)"/>
+              <text x="80" y="40" text-anchor="middle" font-size="9" fill="#fbbf24">粒子</text>
+              <!-- 跳ね返り矢印（古典） -->
+              <line x1="200" y1="52" x2="170" y2="52" stroke="#f87171" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrV)"/>
+              <text x="155" y="75" text-anchor="middle" font-size="8" fill="#f87171">古典：</text>
+              <text x="155" y="87" text-anchor="middle" font-size="8" fill="#f87171">跳ね返る</text>
+              <!-- トンネル矢印（量子） -->
+              <path d="M200,40 Q230,10 260,40" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#arrV)"/>
+              <text x="320" y="38" font-size="8" fill="#a78bfa">量子：確率で</text>
+              <text x="320" y="50" font-size="8" fill="#a78bfa">すり抜ける！</text>
+              <circle cx="350" cy="50" r="6" fill="#a78bfa" opacity="0.7"/>
+            </svg>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #9333ea;">
+              <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;color:#581c87;">⚛️ 核融合（太陽のエネルギー源）</div>
+              <div style="font-size:0.83rem;line-height:1.8;">太陽の温度でも陽子同士は古典的には衝突できないほど遠い。しかしトンネル効果で確率的に核融合する——これが太陽が輝く理由。</div>
+            </div>
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #059669;">
+              <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;color:#065f46;">💻 半導体・フラッシュメモリ</div>
+              <div style="font-size:0.83rem;line-height:1.8;">スマートフォンのフラッシュメモリ（SSD）はトンネル効果で電子を「浮遊ゲート」に閉じ込め・解放してデータを記録している。</div>
+            </div>
+            <div style="background:white;border-radius:8px;padding:10px 14px;border-left:3px solid #2563eb;">
+              <div style="font-weight:800;font-size:0.85rem;margin-bottom:4px;color:#1e40af;">🔬 走査型トンネル顕微鏡（STM）</div>
+              <div style="font-size:0.83rem;line-height:1.8;">針と表面の間のトンネル電流を測定して、原子1個1個の配置を可視化できる顕微鏡。量子効果の直接応用。</div>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#581c87,#9333ea);color:white;border-radius:8px;padding:12px 14px;margin-top:10px;font-size:0.83rem;line-height:1.9;">
+            🔑 不確定性原理とトンネル効果は「SFのような話」ではなく、あなたが今使っているスマートフォンの動作原理そのものです。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. まとめ -->
+  <div class="section-card">
+    <div class="section-header sh-violet">✅ 7. 第6章のまとめ</div>
+    <div class="section-body">
+      <div class="timeline">
+        <div class="tl-item">
+          <p class="tl-year">1927年</p>
+          <p class="tl-event">ハイゼンベルク、不確定性原理を発表</p>
+          <p class="tl-detail">Δx·Δp ≥ ℏ/2。位置と運動量を同時に正確に知ることは原理的に不可能。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">本質</p>
+          <p class="tl-event">測定の問題ではなく「波の性質」から来る</p>
+          <p class="tl-detail">波束（位置が確か）は多くの波長の重ね合わせ→運動量が不確か。波の根本的な性質。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">応用1</p>
+          <p class="tl-event">原子の安定性を説明</p>
+          <p class="tl-detail">電子が核に近づくほどΔx小→Δp大→運動エネルギー増大→核に落ちられない。原子の大きさを決める。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">応用2</p>
+          <p class="tl-event">トンネル効果——壁を確率的に通り抜ける</p>
+          <p class="tl-detail">太陽の核融合・フラッシュメモリ・STMなどの基礎原理。量子力学の実用的な応用。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">哲学</p>
+          <p class="tl-event">決定論の終焉——ラプラスの魔の否定</p>
+          <p class="tl-detail">位置と速度を同時に知れない→決定論の前提が崩れる。宇宙は本質的に確率的。</p>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#581c87,#9333ea);border-radius:10px;padding:14px 18px;color:white;margin-top:4px;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第7章への問い</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          量子力学は「量子もつれ」という、さらに不思議な現象を予言します。<br>
+          遠く離れた2つの粒子が瞬時に「つながる」——光より速く情報が伝わる？<br>
+          <strong style="color:#e9d5ff;">次章は量子力学最大の謎「量子もつれとEPRパラドックス」へ。</strong>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <button class="ch-nav-btn" onclick="alert('quantum_ch5.htmlを開いてください')">← 第5章に戻る</button>
+        <button class="ch-nav-btn primary" onclick="alert('第7章は準備中です')">第7章へ進む →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-learn -->
+
+
+<!-- ========== SIMULATOR ========== -->
+<div id="tab-sim" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-purple">🔬 不確定性原理シミュレーター</div>
+    <div class="section-body">
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;line-height:1.8;">
+        「位置の絞り込み」スライダーを動かして、位置を正確にするほど運動量が不確かになる様子を確認しましょう。
+      </div>
+      <div class="sim-wrap">
+        <div class="sim-row">
+          <div class="sim-ctrl">
+            <div class="sim-lbl">位置の絞り込み（Δx を小さくする）</div>
+            <input type="range" min="1" max="10" value="5" id="dxSlider" oninput="updateHUP()" class="sim-range">
+            <div class="sim-val" id="dxVal">Δx = 中程度</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+          <!-- 位置の波 -->
+          <div>
+            <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">位置の分布（Δx）</div>
+            <canvas id="posCanvas" width="240" height="100" style="width:100%;background:#1e293b;border-radius:6px;"></canvas>
+          </div>
+          <!-- 運動量の波 -->
+          <div>
+            <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">運動量の分布（Δp）</div>
+            <canvas id="momCanvas" width="240" height="100" style="width:100%;background:#1e293b;border-radius:6px;"></canvas>
+          </div>
+        </div>
+
+        <div id="hupResult" style="background:#334155;border-radius:8px;padding:10px 14px;text-align:center;font-size:0.88rem;color:#e2e8f0;font-weight:700;">
+          スライダーを動かしてみましょう
+        </div>
+      </div>
+
+      <div style="margin-top:12px;background:#faf5ff;border:1.5px solid #d8b4fe;border-radius:8px;padding:10px 14px;font-size:0.83rem;line-height:1.85;">
+        💡 位置を絞り込む（Δx を小さく）ほど、運動量の広がり（Δp）が大きくなります。<br>
+        積 Δx × Δp は常に ℏ/2 以上——これが不確定性原理です。
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FILL ========== -->
+<div id="tab-fill" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-amber">✏️ 穴埋めチャレンジ</div>
+    <div class="section-body">
+      <div class="timer-row">
+        <span class="timer-display" id="timerDisp">00:00</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnStart" onclick="startChallenge()">▶ スタート</button>
+          <button class="btn btn-amber" id="btnHint" onclick="showHint()" style="display:none;">💡 ヒント</button>
+          <button class="btn btn-gray" id="btnReset" onclick="resetChallenge()" style="display:none;">↺ リセット</button>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 10 正解</div>
+      <div class="word-bank hidden" id="wordBank"></div>
+
+      <div class="fill-text" id="fillText" style="margin-top:16px;line-height:3.2;">
+        1927年、<span class="blank" data-ans="ハイゼンベルク">ハイゼンベルク</span>は
+        粒子の「<span class="blank" data-ans="位置">位置</span>」と
+        「<span class="blank" data-ans="運動量">運動量</span>」を同時に正確に知ることは
+        原理的に不可能だという「<span class="blank" data-ans="不確定性原理">不確定性原理</span>」を発表した。<br><br>
+
+        式で表すと <span class="blank" data-ans="Δx・Δp ≥ ℏ/2">Δx・Δp ≥ ℏ/2</span> となる。
+        これは測定<span class="blank" data-ans="技術">技術</span>の問題ではなく、
+        「<span class="blank" data-ans="波">波</span>」の性質から来る自然の根本的な限界である。<br><br>
+
+        電子が原子核に落ちない理由も不確定性原理で説明できる。
+        電子が核に近づくと位置の不確かさ Δx が小さくなり、
+        運動量の不確かさ Δp が<span class="blank" data-ans="大きく">大きく</span>なる。
+        その結果、<span class="blank" data-ans="運動エネルギー">運動エネルギー</span>が増大して核に留まれなくなる。<br><br>
+
+        不確定性原理により、粒子がエネルギー障壁を確率的に通り抜ける
+        「<span class="blank" data-ans="トンネル効果">トンネル効果</span>」が生まれる。
+        これは太陽の核融合や<span class="blank" data-ans="フラッシュメモリ">フラッシュメモリ</span>などに応用されている。
+      </div>
+
+      <div class="score-board" id="scoreBoard" style="display:none;">
+        <div class="score-item"><div class="score-num" id="scoreCorrect">0</div><div class="score-sub">正解</div></div>
+        <div class="score-item"><div class="score-num" id="scoreMiss">0</div><div class="score-sub">ミス</div></div>
+        <div class="score-item"><div class="score-num" id="scoreTime">0:00</div><div class="score-sub">タイム</div></div>
+        <div class="grade-badge grade-A" id="gradeBadge">A</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== QUIZ ========== -->
+<div id="tab-quiz" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-blue">🔬 確認テスト（全6問）</div>
+    <div class="section-body">
+      <div id="quizContainer"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-gray" onclick="resetQuiz()">↺ もう一度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FLASH CARD ========== -->
+<div id="tab-flash" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-violet">🃏 フラッシュカード（全8枚）</div>
+    <div class="section-body">
+      <div class="fc-speed-row">
+        <span class="fc-speed-lbl">自動めくり：</span>
+        <button class="fc-speed-btn active" id="fcBtn0" onclick="setFcSpeed(0)">手動</button>
+        <button class="fc-speed-btn" id="fcBtn1" onclick="setFcSpeed(1)">1秒</button>
+        <button class="fc-speed-btn" id="fcBtn2" onclick="setFcSpeed(2)">2秒</button>
+        <button class="fc-speed-btn" id="fcBtn3" onclick="setFcSpeed(3)">3秒</button>
+        <button class="fc-play-btn" id="fcPlayBtn" onclick="toggleFcAuto()">▶ 再生</button>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc-inner" id="fcInner" onclick="flipFc()">
+          <div class="fc-face">
+            <p class="fc-tag">問い</p>
+            <p class="fc-q" id="fcQ"></p>
+            <span class="fc-hint">クリックして答えを見る</span>
+          </div>
+          <div class="fc-face fc-back-face">
+            <p class="fc-tag">答え</p>
+            <p class="fc-a" id="fcA"></p>
+            <span class="fc-hint">クリックして問いに戻る</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-progress"><div class="fc-bar" id="fcBar" style="width:0%"></div></div>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" onclick="fcMove(-1)">← 前へ</button>
+        <span class="fc-counter" id="fcCounter">1 / 8</span>
+        <button class="fc-nav-btn" onclick="fcMove(1)">次へ →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===== TAB =====
+function showTab(id,e){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  e.target.classList.add('active');
+  if(id==='sim') updateHUP();
+}
+
+// ===== INLINE QUIZ =====
+var qMsgs={
+  hup:{ok:'✅ 正解！Δx·Δp ≥ ℏ/2 より、Δx を小さくするとΔp が大きくなります。位置を正確にするほど運動量（速さの方向）が不確かになります。',
+       ng:'❌ 不正解。正解は「非常に不確かになる」です。Δx·Δp ≥ ℏ/2 なので、Δx が小さくなれば Δp は必ず大きくなります。'},
+  atom:{ok:'✅ 正解！不確定性原理がなければΔxが小さくなっても運動エネルギーが増えないため、電子は核に引き寄せられて落下し原子が崩壊します。',
+        ng:'❌ 不正解。正解は「電子が核に落下して原子が崩壊する」です。不確定性原理が電子の運動エネルギーを増大させることで原子の安定性が保たれています。'}
+};
+function qAns(id,chosen,correct){
+  var opts=document.querySelectorAll('#q_'+id+'_opts button');
+  var fb=document.getElementById('q_'+id+'_fb');
+  opts.forEach(function(b){b.disabled=true;b.style.pointerEvents='none';});
+  var isOk=chosen===correct;
+  opts.forEach(function(b){
+    if(b.textContent.trim()===correct){b.style.background='#dcfce7';b.style.borderColor='#059669';b.style.color='#166534';}
+    else if(b.textContent.trim()===chosen&&!isOk){b.style.background='#fef2f2';b.style.borderColor='#dc2626';b.style.color='#dc2626';}
+  });
+  fb.style.display='block';
+  fb.style.background=isOk?'#dcfce7':'#fef2f2';
+  fb.style.borderLeft='4px solid '+(isOk?'#059669':'#dc2626');
+  fb.innerHTML='<div style="font-weight:700;color:'+(isOk?'#065f46':'#dc2626')+';">'+(qMsgs[id]?(isOk?qMsgs[id].ok:qMsgs[id].ng):'')+'</div>';
+  if(isOk) launchConfetti(5);
+}
+
+// ===== DEEP TOGGLE =====
+function toggleDeep(id){
+  var body=document.getElementById(id+'Body');
+  var arrow=document.getElementById(id+'Arrow');
+  if(!body)return;
+  var open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  if(arrow)arrow.style.transform=open?'':'rotate(180deg)';
+}
+
+// ===== SIMULATOR =====
+function drawGaussian(canvasId,sigma,color){
+  var canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  var w=canvas.width,h=canvas.height;
+  ctx.fillStyle='#1e293b';
+  ctx.fillRect(0,0,w,h);
+  // 軸
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  // ガウシアン曲線
+  ctx.beginPath();
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;
+  for(var x=0;x<w;x++){
+    var xn=(x-w/2)/(w/2);
+    var y=h/2-((h*0.42)*Math.exp(-xn*xn/(2*sigma*sigma)));
+    if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  // 塗りつぶし
+  ctx.beginPath();
+  ctx.fillStyle=color;ctx.globalAlpha=0.15;
+  ctx.moveTo(0,h/2);
+  for(var x=0;x<w;x++){
+    var xn=(x-w/2)/(w/2);
+    var y=h/2-((h*0.42)*Math.exp(-xn*xn/(2*sigma*sigma)));
+    ctx.lineTo(x,y);
+  }
+  ctx.lineTo(w,h/2);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function updateHUP(){
+  var v=parseInt(document.getElementById('dxSlider').value);
+  // v大=絞り込み強い=Δx小
+  var dxLevel=11-v; // 1〜10（大きいほどΔx大）
+  var dpLevel=v;     // 1〜10（大きいほどΔp大）
+  var sigmaX=dxLevel/15;
+  var sigmaP=dpLevel/15;
+  drawGaussian('posCanvas',sigmaX,'#a78bfa');
+  drawGaussian('momCanvas',sigmaP,'#34d399');
+
+  var labels=['','非常に広い','広い','やや広い','広め','中程度','やや狭い','狭め','狭い','かなり狭い','非常に狭い'];
+  var dxTxt=labels[dxLevel]||'中程度';
+  var dpTxt=labels[dpLevel]||'中程度';
+  document.getElementById('dxVal').textContent='Δx = '+dxTxt+'（絞り込み '+(v>=8?'強':'v>=5?中':'弱')+'）';
+
+  var result=document.getElementById('hupResult');
+  var product=Math.round(dxLevel*dpLevel*10)/10;
+  result.textContent='Δx × Δp の積 ≈ '+product+' （常に ℏ/2 以上を維持）';
+  result.style.color=v>=7?'#fca5a5':v<=3?'#86efac':'#e2e8f0';
+}
+
+// ===== FILL =====
+var WORDS=['ハイゼンベルク','位置','運動量','不確定性原理','Δx・Δp ≥ ℏ/2','技術','波','大きく','運動エネルギー','トンネル効果','フラッシュメモリ'];
+var timerInterval=null,timerSeconds=0,timerRunning=false,totalBlanks=0,correctCount=0,missCount=0,activeBlank=null;
+function updateTimer(){timerSeconds++;var m=Math.floor(timerSeconds/60).toString().padStart(2,'0');var s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisp').textContent=m+':'+s;}
+function startChallenge(){
+  timerSeconds=0;correctCount=0;missCount=0;activeBlank=null;
+  document.getElementById('scoreBoard').style.display='none';
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnHint').style.display='';
+  document.getElementById('btnReset').style.display='';
+  var blanks=document.querySelectorAll('#fillText .blank');
+  totalBlanks=blanks.length;
+  blanks.forEach(function(b){b.classList.remove('revealed');b.classList.add('hidden');b.dataset.done='false';b.style.boxShadow='';b.style.cursor='pointer';b.onclick=function(){selectBlank(b);};});
+  var allW=WORDS.slice().sort(function(){return Math.random()-0.5;});
+  var wb=document.getElementById('wordBank');wb.innerHTML='';wb.classList.remove('hidden');
+  allW.forEach(function(w){var chip=document.createElement('span');chip.className='word-chip';chip.textContent=w;chip.onclick=function(){fillWithWord(w,chip);};wb.appendChild(chip);});
+  updateProgress();
+  if(timerInterval)clearInterval(timerInterval);
+  timerRunning=true;
+  timerInterval=setInterval(function(){if(timerRunning)updateTimer();},1000);
+}
+function selectBlank(b){if(b.dataset.done==='true')return;document.querySelectorAll('#fillText .blank').forEach(function(el){if(el.dataset.done!=='true')el.style.boxShadow='';});activeBlank=b;b.style.boxShadow='0 0 0 3px #9333ea';}
+function fillWithWord(word,chip){
+  if(!activeBlank){var bl=document.querySelectorAll('#fillText .blank');for(var i=0;i<bl.length;i++){if(bl[i].dataset.done!=='true'){activeBlank=bl[i];break;}}}
+  if(!activeBlank)return;
+  if(word===activeBlank.dataset.ans){activeBlank.textContent=word;activeBlank.classList.remove('hidden');activeBlank.classList.add('revealed');activeBlank.dataset.done='true';activeBlank.style.boxShadow='';activeBlank.onclick=null;activeBlank.style.cursor='default';correctCount++;chip.style.opacity='0.35';chip.style.pointerEvents='none';launchConfetti(3);activeBlank=null;}
+  else{missCount++;var prev=activeBlank;prev.style.boxShadow='0 0 0 3px #dc2626';setTimeout(function(){if(prev.dataset.done!=='true')prev.style.boxShadow='0 0 0 3px #9333ea';},600);}
+  updateProgress();
+  if(correctCount===totalBlanks)finishChallenge();
+}
+function updateProgress(){var pct=totalBlanks>0?Math.round(correctCount/totalBlanks*100):0;document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressLabel').textContent=correctCount+' / '+totalBlanks+' 正解';}
+function showHint(){timerRunning=false;document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden');b.classList.add('revealed');});}
+function resetChallenge(){clearInterval(timerInterval);timerRunning=false;timerSeconds=0;activeBlank=null;document.getElementById('timerDisp').textContent='00:00';document.getElementById('progressBar').style.width='0%';document.getElementById('progressLabel').textContent='0 / 10 正解';document.getElementById('btnStart').style.display='';document.getElementById('btnHint').style.display='none';document.getElementById('btnReset').style.display='none';document.getElementById('wordBank').classList.add('hidden');document.getElementById('scoreBoard').style.display='none';document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden','revealed');b.style.boxShadow='';b.style.cursor='default';b.onclick=null;b.dataset.done='false';});}
+function finishChallenge(){timerRunning=false;clearInterval(timerInterval);document.getElementById('wordBank').classList.add('hidden');var m=Math.floor(timerSeconds/60);var s=timerSeconds%60;document.getElementById('scoreCorrect').textContent=correctCount;document.getElementById('scoreMiss').textContent=missCount;document.getElementById('scoreTime').textContent=m+':'+s.toString().padStart(2,'0');var acc=correctCount/Math.max(1,correctCount+missCount);var grade,gc;if(acc>=0.9&&timerSeconds<120){grade='A';gc='grade-A';launchConfetti(30);}else if(acc>=0.7){grade='B';gc='grade-B';}else{grade='C';gc='grade-C';}var gb=document.getElementById('gradeBadge');gb.textContent=grade;gb.className='grade-badge '+gc;document.getElementById('scoreBoard').style.display='flex';}
+
+// ===== QUIZ =====
+var quizData=[
+  {q:'ハイゼンベルクの不確定性原理の式として正しいものは？',opts:['Δx + Δp ≥ ℏ/2','Δx · Δp ≥ ℏ/2','Δx · Δp = 0','Δx - Δp ≤ ℏ/2'],ans:1,exp:'Δx·Δp ≥ ℏ/2 が不確定性原理です。位置の不確かさΔxと運動量の不確かさΔpの積は必ずℏ/2以上になります。'},
+  {q:'不確定性原理は何が「不確か」の根本的な理由か？',opts:['測定器が不完全だから','量子コンピュータが未発達だから','電子が波の性質を持つことの本質的な帰結だから','電子が速く動きすぎるから'],ans:2,exp:'不確定性原理は測定技術の問題ではなく、電子が波の性質を持つことから来ます。波束（位置が確か）は多くの波長の重ね合わせであり、波長が不確か＝運動量が不確かです。'},
+  {q:'電子の位置を非常に精密に測定すると運動量はどうなるか？',opts:['運動量も精密に決まる','運動量が非常に不確かになる','運動量がゼロになる','運動量が一定になる'],ans:1,exp:'Δx·Δp ≥ ℏ/2 より、Δxを小さくするとΔpは必ず大きくなります。位置を精密に知るほど、運動量（速さと向き）が不確かになります。'},
+  {q:'不確定性原理が「原子の安定性」に関係する理由は？',opts:['不確定性原理が電子の電荷を変えるから','電子が核に近づくとΔx小→Δp大→運動エネルギー増大して核に留まれないから','電子が核に吸収されるから','不確定性原理が引力を消すから'],ans:1,exp:'電子が核に近づくとΔxが小さくなり、不確定性原理によりΔp（運動量の不確かさ）が大きくなります。これは運動エネルギーの増大を意味し、電子は核に落下できません。'},
+  {q:'「トンネル効果」とは何か？',opts:['粒子がトンネルの中を通ること','古典的にはエネルギーが足りず越えられない壁を、量子力学的に確率で通り抜ける現象','電子が光速で移動すること','波が壁に反射する現象'],ans:1,exp:'トンネル効果は古典力学では不可能な「エネルギー障壁の透過」が量子力学的に確率的に起こる現象です。太陽の核融合・フラッシュメモリ・STMなどに応用されています。'},
+  {q:'不確定性原理は「決定論」とどう関係するか？',opts:['不確定性原理は決定論を支持する','位置と運動量を同時に知れないため決定論の前提が崩れる','不確定性原理と決定論は無関係','不確定性原理は巨大な物体にのみ適用される'],ans:1,exp:'決定論は「位置と速度が完全にわかれば未来が計算できる」という前提に立ちます。しかし不確定性原理はこれを原理的に不可能とするため、決定論の前提自体が崩れます。'},
+];
+var quizState=[];
+function buildQuiz(){
+  quizState=quizData.map(function(){return{answered:false};});
+  var c=document.getElementById('quizContainer');
+  c.innerHTML=quizData.map(function(q,qi){
+    return '<div class="quiz-card" id="qc'+qi+'"><div class="quiz-q">Q'+(qi+1)+'. '+q.q+'</div><div class="quiz-opts">'+
+      q.opts.map(function(opt,oi){return '<button class="quiz-opt" onclick="answerQuiz('+qi+','+oi+')">'+opt+'</button>';}).join('')+
+      '</div><div class="quiz-feedback" id="qf'+qi+'"></div></div>';
+  }).join('');
+}
+function answerQuiz(qi,oi){
+  if(quizState[qi].answered)return;
+  quizState[qi].answered=true;
+  var q=quizData[qi];
+  var opts=document.querySelectorAll('#qc'+qi+' .quiz-opt');
+  var fb=document.getElementById('qf'+qi);
+  opts.forEach(function(o){o.disabled=true;});
+  if(oi===q.ans){opts[oi].classList.add('correct');fb.className='quiz-feedback show ok';fb.textContent='✅ 正解！ '+q.exp;launchConfetti(5);}
+  else{opts[oi].classList.add('wrong');opts[q.ans].classList.add('correct');fb.className='quiz-feedback show ng';fb.textContent='❌ 不正解。正解は「'+q.opts[q.ans]+'」。'+q.exp;}
+}
+function resetQuiz(){buildQuiz();}
+
+// ===== FLASH CARD =====
+var fcCards=[
+  {q:'ハイゼンベルクの不確定性原理を式で表せ。',a:'Δx·Δp ≥ ℏ/2。Δx = 位置の不確かさ、Δp = 運動量の不確かさ、ℏ = h/2π（換算プランク定数）。この積は常にℏ/2以上。'},
+  {q:'不確定性原理の「本質的な理由」は何か？',a:'測定技術の問題ではなく、電子が波の性質を持つことの帰結。波束（位置が確か）は多くの波長の重ね合わせ→運動量が不確か。フーリエ解析と同じ数学的構造。'},
+  {q:'エネルギーと時間の不確定性関係を式で表せ。',a:'ΔE·Δt ≥ ℏ/2。短時間しか存在しない状態はエネルギーが大きく不確か。仮想粒子・トンネル効果・核反応の理解に重要。'},
+  {q:'不確定性原理が原子の安定性を保つしくみは？',a:'電子が核に近づく→Δx小→Δp大→運動エネルギー増大→核に留まれない。この「量子圧力」と静電引力のつり合いがボーア半径を決める。'},
+  {q:'「トンネル効果」とは何か？3つの応用例を挙げよ。',a:'古典的にエネルギー不足で越えられない壁を量子力学的確率で通り抜ける現象。応用：①太陽の核融合 ②フラッシュメモリ（SSD）③走査型トンネル顕微鏡（STM）。'},
+  {q:'不確定性原理とラプラスの決定論の関係は？',a:'決定論の前提「位置と速度を同時に完璧に知れる」が不確定性原理により崩れる。宇宙は原理的に確率的。アインシュタインの「神はサイコロを振らない」への最終回答。'},
+  {q:'「ハイゼンベルクの顕微鏡」思考実験の内容は？',a:'高周波光子で電子位置を測ると→位置は正確だが光子が電子を蹴りΔp大。低周波光子では→電子を乱さないが波長が長くΔx大。どちらにしてもΔx·Δp ≥ ℏ/2。'},
+  {q:'ハイゼンベルクはいつ、何歳でノーベル賞を受賞したか？',a:'1932年、31歳で受賞（史上最年少クラス）。1925年23歳で行列力学を発表。1927年に不確定性原理を提唱。ボーアの弟子。'},
+];
+var fcIdx=0,fcFlipped=false,fcTimer=null,fcSpeed=0;
+function fcRender(){var c=fcCards[fcIdx];document.getElementById('fcQ').textContent=c.q;document.getElementById('fcA').textContent=c.a;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');document.getElementById('fcCounter').textContent=(fcIdx+1)+' / '+fcCards.length;document.getElementById('fcBar').style.width=Math.round(fcIdx/(fcCards.length-1)*100)+'%';}
+function flipFc(){fcFlipped=!fcFlipped;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');}
+function fcMove(dir){stopFcAuto();fcFlipped=false;fcIdx=(fcIdx+dir+fcCards.length)%fcCards.length;fcRender();}
+function setFcSpeed(s){fcSpeed=s;stopFcAuto();[0,1,2,3].forEach(function(i){document.getElementById('fcBtn'+i).classList.toggle('active',i===s);});fcRender();}
+function stopFcAuto(){if(fcTimer){clearInterval(fcTimer);fcTimer=null;}document.getElementById('fcPlayBtn').textContent='▶ 再生';document.getElementById('fcPlayBtn').classList.remove('stop');}
+function toggleFcAuto(){if(fcTimer){stopFcAuto();return;}if(fcSpeed===0)return;document.getElementById('fcPlayBtn').textContent='■ 停止';document.getElementById('fcPlayBtn').classList.add('stop');fcTimer=setInterval(function(){fcFlipped=false;fcIdx=(fcIdx+1)%fcCards.length;fcRender();if(fcIdx===0){stopFcAuto();}},fcSpeed*1000);}
+
+// ===== CONFETTI =====
+function launchConfetti(n){var colors=['#e9d5ff','#60a5fa','#34d399','#f87171','#fbbf24'];for(var i=0;i<n;i++){var el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(el);setTimeout(function(e){return function(){e.remove();};}(el),2000);}}
+
+buildQuiz();
+fcRender();
+</script>
+</body>
+</html>

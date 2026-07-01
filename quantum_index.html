@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学への道 — 目次</title>
+<style>
+  :root {
+    --primary:#2563eb; --primary-dark:#1d4ed8;
+    --accent:#059669; --accent2:#d97706; --accent3:#7c3aed;
+    --danger:#dc2626; --bg:#f0f4ff; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  /* ヘッダー */
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.15);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#fbbf24;}
+  .header-sub{font-size:0.75rem;opacity:0.8;}
+  .header-title-bar{padding:20px 24px 24px;}
+  .series-badge{display:inline-block;background:#fbbf24;color:#1e3a8a;font-weight:900;font-size:0.72rem;padding:3px 10px;border-radius:20px;margin-bottom:10px;}
+  .series-title{font-size:1.5rem;font-weight:900;line-height:1.4;margin-bottom:6px;}
+  .series-desc{font-size:0.85rem;opacity:0.85;line-height:1.7;}
+
+  /* メインコンテンツ */
+  main{max-width:860px;margin:0 auto;padding:28px 16px 60px;}
+
+  /* ストーリーラインバー */
+  .story-bar{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);padding:18px 22px;margin-bottom:28px;border-left:5px solid var(--primary);}
+  .story-bar-label{font-size:0.75rem;font-weight:800;color:var(--primary);letter-spacing:1px;margin-bottom:6px;}
+  .story-bar-text{font-size:0.9rem;line-height:1.9;color:var(--text);}
+
+  /* 章カード */
+  .chapter-card{background:white;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,0.08);margin-bottom:18px;overflow:hidden;transition:transform 0.18s, box-shadow 0.18s;cursor:pointer;}
+  .chapter-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,99,235,0.15);}
+  .chapter-card a{text-decoration:none;color:inherit;display:block;}
+  .card-header{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);}
+  .ch-number{min-width:52px;height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:0.7rem;line-height:1.2;}
+  .ch-number span{font-size:1.3rem;line-height:1;}
+  .card-title-wrap{flex:1;}
+  .card-ch-label{font-size:0.72rem;font-weight:700;margin-bottom:3px;opacity:0.75;}
+  .card-title{font-size:1rem;font-weight:800;line-height:1.4;margin-bottom:2px;}
+  .card-subtitle{font-size:0.8rem;color:var(--muted);line-height:1.5;}
+  .card-arrow{font-size:1.3rem;color:var(--muted);padding-right:4px;}
+  .card-body{padding:12px 20px 14px;}
+  .section-list{display:flex;flex-wrap:wrap;gap:6px;}
+  .section-tag{font-size:0.75rem;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:3px 10px;color:var(--muted);line-height:1.5;}
+
+  /* 色テーマ（章ごと） */
+  .ch1 .ch-number{background:#eff6ff;color:#1e40af;}
+  .ch1 .card-ch-label{color:#1e40af;}
+  .ch2 .ch-number{background:#ecfdf5;color:#065f46;}
+  .ch2 .card-ch-label{color:#065f46;}
+  .ch3 .ch-number{background:#fffbeb;color:#92400e;}
+  .ch3 .card-ch-label{color:#92400e;}
+  .ch4 .ch-number{background:#f5f3ff;color:#4c1d95;}
+  .ch4 .card-ch-label{color:#4c1d95;}
+  .ch5 .ch-number{background:#fff1f2;color:#9f1239;}
+  .ch5 .card-ch-label{color:#9f1239;}
+  .ch6 .ch-number{background:#f0fdfa;color:#134e4a;}
+  .ch6 .card-ch-label{color:#134e4a;}
+
+  .ch1 .card-header{border-top:4px solid #2563eb;}
+  .ch2 .card-header{border-top:4px solid #059669;}
+  .ch3 .card-header{border-top:4px solid #d97706;}
+  .ch4 .card-header{border-top:4px solid #7c3aed;}
+  .ch5 .card-header{border-top:4px solid #e11d48;}
+  .ch6 .card-header{border-top:4px solid #0d9488;}
+
+  /* フロー図 */
+  .flow-section{margin:28px 0 8px;}
+  .flow-title{font-size:0.8rem;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:14px;text-align:center;}
+  .flow-wrap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;}
+  .flow-node{background:white;border:2px solid var(--border);border-radius:8px;padding:6px 14px;font-size:0.78rem;font-weight:700;text-align:center;line-height:1.4;min-width:80px;}
+  .flow-arrow{color:#94a3b8;font-size:1.2rem;font-weight:900;}
+
+  /* フッター */
+  footer{text-align:center;color:var(--muted);font-size:0.78rem;padding:24px 16px;border-top:1px solid var(--border);}
+  footer strong{color:var(--primary);}
+
+  @media(max-width:580px){
+    .series-title{font-size:1.2rem;}
+    .card-title{font-size:0.92rem;}
+    .flow-node{font-size:0.72rem;padding:5px 10px;min-width:68px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 自習型学習モジュール</div>
+  </div>
+  <div class="header-title-bar">
+    <div class="series-badge">QUANTUM SERIES</div>
+    <div class="series-title">🌌 量子力学への道</div>
+    <div class="series-desc">
+      古典力学が「完成」したと思われた瞬間、物理学者たちは想像を絶する謎に直面した。<br>
+      全6章で、量子力学誕生の100年間のドラマを追います。
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ストーリーライン -->
+  <div class="story-bar">
+    <div class="story-bar-label">📖 このシリーズの流れ</div>
+    <div class="story-bar-text">
+      第1章で<strong>ニュートン力学の完成と限界</strong>を確認し、第2・3章で<strong>プランクとアインシュタインが量子の概念を発見</strong>する過程を学びます。第4章では<strong>物質が波を持つ</strong>という革命的な仮説が登場し、第5・6章では<strong>波動方程式と不確定性原理</strong>という量子力学の核心へと到達します。
+    </div>
+  </div>
+
+  <!-- 章一覧 -->
+
+  <div class="chapter-card ch1">
+    <a href="quantum_ch1.html">
+      <div class="card-header">
+        <div class="ch-number"><span>01</span>章</div>
+        <div class="card-title-wrap">
+          <div class="card-ch-label">第1章 — CLASSICAL MECHANICS</div>
+          <div class="card-title">ニュートン力学の世界</div>
+          <div class="card-subtitle">すべてが「決まっている」時代</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-body">
+        <div class="section-list">
+          <span class="section-tag">🌌 なぜここから始めるのか</span>
+          <span class="section-tag">📐 ニュートン力学の偉大な発見</span>
+          <span class="section-tag">⚡ 電磁気学の完成</span>
+          <span class="section-tag">📅 古典物理学の年表</span>
+          <span class="section-tag">☁️ ケルビン卿の言葉</span>
+          <span class="section-tag">🎱 決定論の世界</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="chapter-card ch2">
+    <a href="quantum_ch2.html">
+      <div class="card-header">
+        <div class="ch-number"><span>02</span>章</div>
+        <div class="card-title-wrap">
+          <div class="card-ch-label">第2章 — BLACKBODY RADIATION</div>
+          <div class="card-title">黒体放射の謎</div>
+          <div class="card-subtitle">プランクの量子仮説（1900年）</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-body">
+        <div class="section-list">
+          <span class="section-tag">🌡️ 「黒体」とは何か</span>
+          <span class="section-tag">🔴 熱した物体の色変化</span>
+          <span class="section-tag">💥 紫外線破局</span>
+          <span class="section-tag">⚛️ プランクの革命的仮説</span>
+          <span class="section-tag">📊 実験との完全一致</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="chapter-card ch3">
+    <a href="quantum_ch3.html">
+      <div class="card-header">
+        <div class="ch-number"><span>03</span>章</div>
+        <div class="card-title-wrap">
+          <div class="card-ch-label">第3章 — PHOTOELECTRIC EFFECT</div>
+          <div class="card-title">光電効果</div>
+          <div class="card-subtitle">光は粒子だ——アインシュタインの革命（1905年）</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-body">
+        <div class="section-list">
+          <span class="section-tag">⚡ 光電効果とは</span>
+          <span class="section-tag">❌ 古典波動論の3つの謎</span>
+          <span class="section-tag">💡 アインシュタインの解決</span>
+          <span class="section-tag">✅ 光子論で謎が解ける</span>
+          <span class="section-tag">🌊 光の二重性</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="chapter-card ch4">
+    <a href="quantum_ch4.html">
+      <div class="card-header">
+        <div class="ch-number"><span>04</span>章</div>
+        <div class="card-title-wrap">
+          <div class="card-ch-label">第4章 — MATTER WAVES</div>
+          <div class="card-title">ド・ブロイの物質波</div>
+          <div class="card-subtitle">粒子も波である（1924年）</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-body">
+        <div class="section-list">
+          <span class="section-tag">🎓 大学院生の革命的仮説</span>
+          <span class="section-tag">🌊 物質波の仮説</span>
+          <span class="section-tag">🎱 日常物体に波を感じない理由</span>
+          <span class="section-tag">🔬 電子線回折で実証</span>
+          <span class="section-tag">⚛️ ボーア模型を波で説明</span>
+          <span class="section-tag">🔭 電子顕微鏡の応用</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="chapter-card ch5">
+    <a href="quantum_ch5.html">
+      <div class="card-header">
+        <div class="ch-number"><span>05</span>章</div>
+        <div class="card-title-wrap">
+          <div class="card-ch-label">第5章 — WAVE EQUATION</div>
+          <div class="card-title">シュレーディンガーの波動方程式</div>
+          <div class="card-subtitle">電子の波とは何か（1926年）</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-body">
+        <div class="section-list">
+          <span class="section-tag">👨‍🔬 波動方程式の誕生</span>
+          <span class="section-tag">🌊 波動関数 ψ（プサイ）</span>
+          <span class="section-tag">🎲 ボルンの確率解釈</span>
+          <span class="section-tag">☁️ 電子軌道は「確率の雲」</span>
+          <span class="section-tag">🐱 シュレーディンガーの猫</span>
+          <span class="section-tag">⚡ エネルギー準位の導出</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="chapter-card ch6">
+    <a href="quantum_ch6.html">
+      <div class="card-header">
+        <div class="ch-number"><span>06</span>章</div>
+        <div class="card-title-wrap">
+          <div class="card-ch-label">第6章 — UNCERTAINTY PRINCIPLE</div>
+          <div class="card-title">不確定性原理</div>
+          <div class="card-subtitle">知ることの根本的な限界（1927年）</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-body">
+        <div class="section-list">
+          <span class="section-tag">👨‍🔬 ハイゼンベルク——最年少の革命家</span>
+          <span class="section-tag">📐 不確定性原理の式</span>
+          <span class="section-tag">🔦 測定が現実を乱す</span>
+          <span class="section-tag">🌊 波の性質から導かれる不確定性</span>
+          <span class="section-tag">⚛️ 原子を安定させる不確定性</span>
+          <span class="section-tag">🎲 アインシュタインとの対決</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 概念フロー -->
+  <div class="flow-section">
+    <div class="flow-title">📌 量子力学誕生の概念フロー</div>
+    <div class="flow-wrap">
+      <div class="flow-node">ニュートン<br>力学の完成</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">黒体放射の<br>謎（1900）</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">光電効果<br>（1905）</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">物質波<br>（1924）</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">波動方程式<br>（1926）</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">不確定性<br>原理（1927）</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <strong>江原予備校 GAMBA</strong> — 量子力学への道 全6章<br>
+  <span style="margin-top:4px;display:inline-block;">自分のペースで、しっかり理解していきましょう。</span>
+</footer>
+
+</body>
+</html>

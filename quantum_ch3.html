@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学への道 第3章</title>
+<style>
+  :root {
+    --primary:#7c3aed; --primary-dark:#6d28d9;
+    --accent:#059669; --accent2:#d97706; --accent3:#2563eb;
+    --danger:#dc2626; --bg:#f5f3ff; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --yellow-hint:#fef9c3; --blank-border:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.15);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#e9d5ff;}
+  .header-sub{font-size:0.75rem;opacity:0.8;}
+  .chapter-title-bar{padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .chapter-badge{background:#e9d5ff;color:#4c1d95;font-weight:900;font-size:0.75rem;padding:3px 10px;border-radius:20px;}
+  .chapter-title-text{font-size:1.1rem;font-weight:700;}
+  .tab-bar{display:flex;background:white;border-bottom:2px solid var(--border);overflow-x:auto;padding:0 16px;gap:4px;}
+  .tab-btn{padding:10px 16px;border:none;background:none;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit;}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab-btn:hover{color:var(--primary);}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+  .tab-content{display:none;} .tab-content.active{display:block;}
+  .section-card{background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);margin-bottom:20px;overflow:hidden;}
+  .section-header{padding:14px 20px;font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .sh-blue{background:#eff6ff;border-left:4px solid #2563eb;color:#1e40af;}
+  .sh-green{background:#ecfdf5;border-left:4px solid #059669;color:#065f46;}
+  .sh-amber{background:#fffbeb;border-left:4px solid #d97706;color:#92400e;}
+  .sh-purple{background:#f5f3ff;border-left:4px solid #7c3aed;color:#4c1d95;}
+  .sh-red{background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b;}
+  .sh-teal{background:#f0fdfa;border-left:4px solid #0d9488;color:#134e4a;}
+  .sh-violet{background:#f5f3ff;border-left:4px solid #7c3aed;color:#4c1d95;}
+  .section-body{padding:18px 20px;}
+  .text-block{font-size:0.92rem;line-height:1.9;margin-bottom:12px;}
+  .key-box{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .key-box .box-label{font-weight:800;color:var(--primary);font-size:0.82rem;margin-bottom:6px;}
+  .important-box{background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .important-box .box-label{font-weight:800;color:var(--danger);font-size:0.82rem;margin-bottom:6px;}
+  .green-box{background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .green-box .box-label{font-weight:800;color:#065f46;font-size:0.82rem;margin-bottom:6px;}
+  .amber-box{background:#fffbeb;border:2px solid #fcd34d;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .amber-box .box-label{font-weight:800;color:#92400e;font-size:0.82rem;margin-bottom:6px;}
+  .note-block{background:#f0fdf4;border-left:3px solid #059669;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .warn-block{background:#fff7ed;border-left:3px solid #d97706;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .purple-block{background:#f5f3ff;border-left:3px solid #7c3aed;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .chem-table{width:100%;border-collapse:collapse;font-size:0.87rem;margin:12px 0;}
+  .chem-table th{background:#4c1d95;color:white;padding:8px 12px;text-align:center;font-weight:700;}
+  .chem-table td{padding:8px 12px;border:1px solid #ddd6fe;text-align:center;line-height:1.7;}
+  .chem-table tr:nth-child(even) td{background:#f5f3ff;}
+  .formula{font-family:'Courier New',monospace;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;font-size:0.88rem;margin:8px 0;line-height:2.1;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr;}}
+  .step-num-badge{display:inline-flex;align-items:center;justify-content:center;background:#7c3aed;color:white;border-radius:50%;width:22px;height:22px;font-size:0.72rem;font-weight:800;flex-shrink:0;margin-right:6px;}
+  .timeline{padding-left:22px;position:relative;margin:14px 0;}
+  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,#7c3aed,#2563eb);}
+  .tl-item{position:relative;margin-bottom:18px;}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:11px;height:11px;border-radius:50%;background:white;border:2.5px solid #7c3aed;}
+  .tl-year{font-size:0.75rem;font-weight:800;color:#7c3aed;margin-bottom:2px;}
+  .tl-event{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+  .tl-detail{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+
+  /* FILL */
+  .fill-text{font-size:0.92rem;line-height:2.4;}
+  .blank{display:inline-block;min-width:80px;padding:2px 8px;border-radius:4px;border-bottom:2px solid var(--blank-border);background:var(--yellow-hint);color:#92400e;font-weight:700;text-align:center;transition:all 0.3s;cursor:default;}
+  .blank.hidden{color:transparent;background:#e5e7eb;border-bottom-color:#9ca3af;}
+  .blank.revealed{background:#dcfce7;color:#166534;border-bottom-color:#059669;}
+  .challenge-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 8px;}
+  .btn{padding:7px 16px;border-radius:6px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.18s;font-family:inherit;}
+  .btn-primary{background:#7c3aed;color:white;} .btn-primary:hover{background:#6d28d9;}
+  .btn-amber{background:#d97706;color:white;} .btn-amber:hover{background:#b45309;}
+  .btn-gray{background:#94a3b8;color:white;} .btn-gray:hover{background:#64748b;}
+  .word-bank{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:10px 12px;background:#f1f5f9;border-radius:8px;font-size:0.85rem;min-height:38px;}
+  .word-bank.hidden{display:none;}
+  .word-chip{background:white;border:1.5px solid #cbd5e1;border-radius:4px;padding:2px 10px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+  .word-chip:hover{background:#f5f3ff;border-color:#7c3aed;}
+  .progress-bar-wrap{background:#e2e8f0;border-radius:99px;height:7px;margin:8px 0 4px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:#7c3aed;border-radius:99px;transition:width 0.4s;}
+  .progress-label{font-size:0.78rem;color:var(--muted);}
+  .timer-display{font-size:1.1rem;font-weight:800;color:#7c3aed;font-variant-numeric:tabular-nums;}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .score-board{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;border-radius:10px;padding:14px 18px;margin-top:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .score-item{text-align:center;} .score-num{font-size:1.6rem;font-weight:900;} .score-sub{font-size:0.72rem;opacity:0.8;}
+  .grade-badge{font-size:2rem;font-weight:900;padding:6px 16px;border-radius:8px;margin-left:auto;}
+  .grade-A{background:#e9d5ff;color:#4c1d95;} .grade-B{background:#c4b5fd;color:#4c1d95;} .grade-C{background:#94a3b8;color:white;}
+
+  /* QUIZ */
+  .quiz-card{border:2px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;}
+  .quiz-q{font-weight:700;font-size:0.9rem;margin-bottom:12px;line-height:1.7;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:9px 14px;border:2px solid var(--border);border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all 0.15s;background:white;font-family:inherit;text-align:left;}
+  .quiz-opt:hover{border-color:#7c3aed;background:#f5f3ff;}
+  .quiz-opt.correct{background:#dcfce7;border-color:#059669;color:#166534;font-weight:700;}
+  .quiz-opt.wrong{background:#fef2f2;border-color:#dc2626;color:#dc2626;}
+  .quiz-feedback{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.85rem;display:none;font-weight:600;line-height:1.8;}
+  .quiz-feedback.show{display:block;} .quiz-feedback.ok{background:#dcfce7;color:#166534;} .quiz-feedback.ng{background:#fef2f2;color:#dc2626;}
+
+  /* フラッシュカード */
+  .fc-wrap{perspective:900px;margin:10px 0;}
+  .fc-inner{position:relative;min-height:110px;transform-style:preserve-3d;transition:transform 0.4s ease;cursor:pointer;}
+  .fc-inner.flipped{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;background:white;border:2px solid var(--border);border-radius:10px;padding:16px 18px 36px;min-height:110px;}
+  .fc-back-face{transform:rotateY(180deg);background:#f5f3ff;border-color:#c4b5fd;}
+  .fc-tag{font-size:0.75rem;color:var(--muted);margin-bottom:6px;}
+  .fc-q{font-size:0.95rem;font-weight:700;line-height:1.6;}
+  .fc-a{font-size:0.88rem;color:#4c1d95;line-height:1.8;}
+  .fc-hint{position:absolute;bottom:10px;right:14px;font-size:0.72rem;color:var(--muted);}
+  .fc-nav{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .fc-nav-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:background 0.15s;}
+  .fc-nav-btn:hover{background:#f5f3ff;}
+  .fc-counter{flex:1;text-align:center;font-size:0.8rem;color:var(--muted);}
+  .fc-progress{height:5px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden;}
+  .fc-bar{height:100%;background:#7c3aed;border-radius:99px;transition:width 0.3s;}
+  .fc-speed-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .fc-speed-lbl{font-size:0.78rem;color:var(--muted);}
+  .fc-speed-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted);transition:all 0.15s;}
+  .fc-speed-btn.active{background:#f5f3ff;border-color:#7c3aed;color:#4c1d95;}
+  .fc-play-btn{background:#7c3aed;color:white;border:none;border-radius:6px;padding:4px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .fc-play-btn.stop{background:#dc2626;}
+
+  /* 光電効果シミュレーター */
+  .sim-wrap{background:#0f172a;border-radius:12px;padding:16px;margin:14px 0;}
+  .sim-title{color:#e2e8f0;font-size:0.82rem;font-weight:700;margin-bottom:12px;}
+  .sim-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .sim-ctrl-group{flex:1;min-width:140px;}
+  .sim-ctrl-label{color:#94a3b8;font-size:0.72rem;margin-bottom:5px;}
+  .sim-range{width:100%;accent-color:#a78bfa;}
+  .sim-val{color:#e9d5ff;font-weight:800;font-size:0.82rem;margin-top:3px;}
+  .sim-screen{position:relative;background:#1e293b;border-radius:8px;height:140px;overflow:hidden;border:1px solid #334155;}
+  .sim-metal{position:absolute;bottom:0;left:0;right:0;height:30px;background:linear-gradient(to top,#475569,#64748b);border-top:2px solid #94a3b8;}
+  .sim-metal-label{position:absolute;bottom:8px;left:10px;color:#cbd5e1;font-size:0.72rem;font-weight:700;}
+  .sim-photon-area{position:absolute;top:0;left:0;right:0;bottom:30px;}
+  .sim-result{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.82rem;font-weight:700;text-align:center;}
+  .sim-result.ok{background:#064e3b;color:#6ee7b7;}
+  .sim-result.ng{background:#7f1d1d;color:#fca5a5;}
+
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-out forwards;pointer-events:none;z-index:9999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+  .chapter-nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .ch-nav-btn{padding:8px 18px;border-radius:8px;border:2px solid #7c3aed;background:white;color:#4c1d95;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:all .2s;}
+  .ch-nav-btn:hover{background:#f5f3ff;}
+  .ch-nav-btn.primary{background:#7c3aed;color:white;border-color:#7c3aed;}
+  .ch-nav-btn.primary:hover{background:#6d28d9;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 量子力学への道</div>
+  </div>
+  <div class="chapter-title-bar">
+    <span class="chapter-badge">第3章</span>
+    <span class="chapter-title-text">光電効果 ／ 光は粒子だ——アインシュタインの革命</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('learn',event)">📖 学習</button>
+  <button class="tab-btn" onclick="showTab('sim',event)">⚡ シミュレーター</button>
+  <button class="tab-btn" onclick="showTab('fill',event)">✏️ 穴埋め</button>
+  <button class="tab-btn" onclick="showTab('quiz',event)">🔬 確認テスト</button>
+  <button class="tab-btn" onclick="showTab('flash',event)">🃏 フラッシュカード</button>
+</div>
+
+<main>
+
+<!-- ========== LEARN ========== -->
+<div id="tab-learn" class="tab-content active">
+
+  <!-- 前章の復習 -->
+  <div class="section-card">
+    <div class="section-header sh-blue">🔁 前章の復習——ここから始まる</div>
+    <div class="section-body">
+      <div class="text-block">第2章では、プランクが「エネルギーは塊（量子）でしかやり取りできない」という量子仮説（E = hν）を提唱したことを学びました。しかしプランク自身はこれを「数学的なごまかし」だと思っていました。</div>
+      <div style="background:linear-gradient(135deg,#4c1d95,#7c3aed);border-radius:10px;padding:14px 18px;color:white;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第3章で学ぶこと</div>
+        <div style="font-size:0.88rem;line-height:2.1;">
+          ⚡ 光電効果という謎の現象<br>
+          ❌ 古典波動論ではなぜ説明できないか<br>
+          💡 アインシュタインが「光子（フォトン）」で解決<br>
+          🏆 これがノーベル賞受賞の理由（相対性理論ではない！）<br>
+          🌊 光は「波でもあり粒子でもある」という二重性
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. 光電効果の発見 -->
+  <div class="section-card">
+    <div class="section-header sh-purple">⚡ 1. 光電効果とは——不思議な現象の発見</div>
+    <div class="section-body">
+      <div class="text-block">1887年、ドイツの物理学者ヘルツが偶然発見した現象——<strong>金属に光を当てると電子が飛び出す</strong>。これを「光電効果」といいます。</div>
+
+      <!-- 現象の図解（精密版） -->
+      <div style="background:#f8f6f0;border-radius:12px;padding:4px 4px 0;margin:12px 0;border:1.5px solid #e2e8f0;">
+        <svg width="100%" viewBox="0 0 680 420" style="display:block;" role="img">
+          <title>光電効果の説明図</title>
+          <desc>入射光が左上から右斜め下に金属板へ当たり、光電子が金属板表面から右斜め上へ放出される</desc>
+          <defs>
+            <marker id="arrPE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <!-- 背景 -->
+          <rect x="0" y="0" width="680" height="420" fill="#f8f6f0"/>
+          <!-- タイトル -->
+          <text x="340" y="26" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="17" font-weight="700" fill="#1e293b">光電効果の説明図</text>
+          <!-- 金属板 -->
+          <rect x="160" y="272" width="350" height="52" rx="6" fill="#93c5fd" stroke="#3b82f6" stroke-width="1.5"/>
+          <rect x="160" y="272" width="350" height="14" rx="4" fill="#bfdbfe"/>
+          <text x="335" y="306" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">金属</text>
+          <!-- 金属内の電子 -->
+          <circle cx="210" cy="292" r="5" fill="#e11d48" stroke="#fff" stroke-width="1"/><text x="210" y="296" text-anchor="middle" font-size="8" fill="white" font-weight="700">−</text>
+          <circle cx="265" cy="300" r="5" fill="#e11d48" stroke="#fff" stroke-width="1"/><text x="265" y="304" text-anchor="middle" font-size="8" fill="white" font-weight="700">−</text>
+          <circle cx="335" cy="288" r="5" fill="#e11d48" stroke="#fff" stroke-width="1"/><text x="335" y="292" text-anchor="middle" font-size="8" fill="white" font-weight="700">−</text>
+          <circle cx="395" cy="298" r="5" fill="#e11d48" stroke="#fff" stroke-width="1"/><text x="395" y="302" text-anchor="middle" font-size="8" fill="white" font-weight="700">−</text>
+          <circle cx="455" cy="292" r="5" fill="#e11d48" stroke="#fff" stroke-width="1"/><text x="455" y="296" text-anchor="middle" font-size="8" fill="white" font-weight="700">−</text>
+          <!-- 入射光：左上→右斜め下 -->
+          <path d="M174,52 Q178,44 182,52 Q186,60 190,52 Q194,44 198,52 Q202,60 206,52 Q210,44 214,52" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <line x1="194" y1="52" x2="217" y2="265" stroke="#2563eb" stroke-width="2" marker-end="url(#arrPE)"/>
+          <path d="M224,40 Q228,32 232,40 Q236,48 240,40 Q244,32 248,40 Q252,48 256,40 Q260,32 264,40" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <line x1="244" y1="40" x2="265" y2="265" stroke="#2563eb" stroke-width="2" marker-end="url(#arrPE)"/>
+          <path d="M279,52 Q283,44 287,52 Q291,60 295,52 Q299,44 303,52 Q307,60 311,52 Q315,44 319,52" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <line x1="299" y1="52" x2="318" y2="265" stroke="#2563eb" stroke-width="2" marker-end="url(#arrPE)"/>
+          <path d="M334,44 Q338,36 342,44 Q346,52 350,44 Q354,36 358,44 Q362,52 366,44 Q370,36 374,44" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <line x1="354" y1="44" x2="370" y2="265" stroke="#2563eb" stroke-width="2" marker-end="url(#arrPE)"/>
+          <!-- 入射光ラベル -->
+          <rect x="280" y="36" width="108" height="34" rx="5" fill="#fef9c3" stroke="#d97706" stroke-width="1"/>
+          <text x="334" y="51" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="11" font-weight="700" fill="#92400e">入射光</text>
+          <text x="334" y="65" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="11" fill="#92400e">（フォトン）</text>
+          <!-- 光電子：金属板表面から右斜め上へ -->
+          <line x1="230" y1="272" x2="310" y2="200" stroke="#c026d3" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#arrPE)"/>
+          <circle cx="318" cy="193" r="9" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>
+          <text x="318" y="197" text-anchor="middle" font-size="11" fill="white" font-weight="700">−</text>
+          <line x1="300" y1="272" x2="398" y2="178" stroke="#c026d3" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#arrPE)"/>
+          <circle cx="407" cy="169" r="9" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>
+          <text x="407" y="173" text-anchor="middle" font-size="11" fill="white" font-weight="700">−</text>
+          <line x1="380" y1="272" x2="478" y2="198" stroke="#c026d3" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#arrPE)"/>
+          <circle cx="487" cy="190" r="9" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>
+          <text x="487" y="194" text-anchor="middle" font-size="11" fill="white" font-weight="700">−</text>
+          <!-- 光電子ラベル -->
+          <rect x="480" y="152" width="60" height="22" rx="4" fill="#fdf4ff" stroke="#a855f7" stroke-width="1"/>
+          <text x="510" y="167" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#7e22ce">光電子</text>
+          <line x1="487" y1="181" x2="510" y2="174" stroke="#a855f7" stroke-width="0.8"/>
+          <!-- 2.光電子の放出ラベル -->
+          <rect x="340" y="130" width="108" height="22" rx="4" fill="#fbbf24" stroke="#d97706" stroke-width="1"/>
+          <text x="394" y="145" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#78350f">2. 光電子の放出</text>
+          <!-- 左パネル：光の衝突とエネルギー -->
+          <rect x="6" y="44" width="150" height="196" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <rect x="6" y="44" width="150" height="22" rx="8" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/>
+          <text x="81" y="59" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" font-weight="700" fill="#92400e">1. 光の衝突とエネルギー</text>
+          <path d="M18,92 Q22,85 26,92 Q30,99 34,92 Q38,85 42,92 Q46,99 50,92 Q54,85 58,92" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <text x="38" y="80" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#1e40af">フォトン</text>
+          <text x="38" y="110" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-style="italic" fill="#1e40af">E = hf</text>
+          <line x1="64" y1="92" x2="92" y2="145" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrPE)"/>
+          <text x="82" y="125" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" fill="#92400e">エネルギー</text>
+          <circle cx="100" cy="160" r="13" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>
+          <text x="100" y="164" text-anchor="middle" font-size="13" fill="white" font-weight="700">−</text>
+          <text x="100" y="182" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#1e293b">電子</text>
+          <rect x="12" y="192" width="136" height="40" rx="4" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+          <text x="80" y="207" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" fill="#9a3412">フォトン1個が</text>
+          <text x="80" y="220" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" fill="#9a3412">電子1個にエネルギーを与える</text>
+          <text x="81" y="252" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" fill="#6b7280">※Eが仕事関数Φより大きい場合</text>
+          <!-- 右パネル：エネルギー準位図 -->
+          <rect x="528" y="44" width="146" height="230" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5"/>
+          <rect x="528" y="44" width="146" height="22" rx="8" fill="#bae6fd" stroke="#7dd3fc" stroke-width="1.5"/>
+          <text x="601" y="59" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#0c4a6e">エネルギーの関係</text>
+          <line x1="558" y1="76" x2="558" y2="252" stroke="#334155" stroke-width="1.5" marker-end="url(#arrPE)"/>
+          <text x="548" y="168" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" fill="#334155" transform="rotate(-90,548,168)">エネルギー H</text>
+          <line x1="562" y1="96" x2="662" y2="96" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="612" y="91" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" fill="#0369a1">真空準位</text>
+          <rect x="562" y="222" width="90" height="22" rx="3" fill="#93c5fd" stroke="#3b82f6" stroke-width="1"/>
+          <text x="607" y="237" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" font-weight="700" fill="#1e3a8a">金属内の電子</text>
+          <line x1="576" y1="222" x2="576" y2="99" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrPE)"/>
+          <text x="540" y="158" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" fill="#1d4ed8">フォトン</text>
+          <text x="540" y="169" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" fill="#1d4ed8">エネルギー</text>
+          <text x="540" y="180" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" font-style="italic" fill="#1d4ed8">E</text>
+          <line x1="628" y1="99" x2="628" y2="140" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrPE)"/>
+          <line x1="628" y1="222" x2="628" y2="178" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrPE)"/>
+          <rect x="632" y="148" width="56" height="24" rx="3" fill="#fef2f2"/>
+          <text x="660" y="158" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" fill="#dc2626">仕事関数</text>
+          <text x="660" y="169" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" font-style="italic" fill="#dc2626">Φ</text>
+          <line x1="614" y1="96" x2="614" y2="74" stroke="#059669" stroke-width="1.5" marker-end="url(#arrPE)"/>
+          <rect x="560" y="104" width="64" height="30" rx="3" fill="#ecfdf5"/>
+          <text x="592" y="116" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" fill="#065f46">最大運動</text>
+          <text x="592" y="127" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" fill="#065f46">エネルギー</text>
+          <text x="592" y="139" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="8" font-style="italic" fill="#065f46">Kmax=E−Φ</text>
+          <rect x="528" y="252" width="146" height="20" rx="4" fill="#1e3a8a"/>
+          <text x="601" y="266" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#bfdbfe" font-style="italic">hf = Φ + Kmax</text>
+          <!-- 下部凡例 -->
+          <rect x="6" y="356" width="666" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M18,374 Q21,368 24,374 Q27,380 30,374 Q33,368 36,374" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <circle cx="44" cy="374" r="6" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1"/>
+          <text x="55" y="378" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" fill="#1e293b">光の粒（フォトン）が金属にあたる</text>
+          <circle cx="18" cy="398" r="7" fill="#e11d48" stroke="#fff" stroke-width="1"/>
+          <text x="18" y="402" text-anchor="middle" font-size="9" fill="white" font-weight="700">−</text>
+          <line x1="30" y1="398" x2="50" y2="388" stroke="#c026d3" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrPE)"/>
+          <text x="58" y="393" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" fill="#1e293b">フォトンのエネルギーが電子を弾き出す（右斜め上へ放出）</text>
+          <circle cx="360" cy="398" r="7" fill="#c026d3" stroke="#fff" stroke-width="1"/>
+          <text x="360" y="402" text-anchor="middle" font-size="9" fill="white" font-weight="700">−</text>
+          <text x="374" y="402" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" fill="#1e293b">弾き出された電子（光電子）が電流となる</text>
+          <rect x="530" y="350" width="146" height="28" rx="5" fill="#1e3a8a"/>
+          <text x="603" y="361" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="9" fill="#bfdbfe">アインシュタインの式</text>
+          <text x="603" y="374" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Meiryo',sans-serif" font-size="10" font-weight="700" fill="#fde68a" font-style="italic">hf = Φ + Kmax</text>
+        </svg>
+      </div>
+
+      <div class="text-block">当時、光は「波」だと信じられていました（マクスウェルの電磁気学）。しかしこの光電効果には、波の考え方では説明できない<strong>不思議な特徴</strong>がありました。</div>
+    </div>
+  </div>
+
+  <!-- 2. 古典理論との矛盾 -->
+  <div class="section-card">
+    <div class="section-header sh-red">❌ 2. 古典波動論では説明できない3つの謎</div>
+    <div class="section-body">
+      <div class="text-block">「光は波だ」と考えると、光電効果の実験結果がどうしても説明できません。</div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+
+        <!-- 謎1 -->
+        <div style="border:2px solid #fca5a5;border-radius:10px;overflow:hidden;">
+          <div style="background:#fef2f2;padding:10px 14px;display:flex;align-items:center;gap:10px;">
+            <span style="background:#dc2626;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.82rem;flex-shrink:0;">1</span>
+            <span style="font-weight:800;color:#991b1b;font-size:0.88rem;">光を強くしても、周波数が低いと電子が出ない</span>
+          </div>
+          <div style="padding:10px 14px;background:white;">
+            <div class="two-col">
+              <div style="background:#fef2f2;border-radius:8px;padding:10px 12px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#dc2626;margin-bottom:4px;">❌ 古典波動論の予測</div>
+                <div style="font-size:0.82rem;line-height:1.8;">光を強くすれば（明るくすれば）エネルギーが増えるから、電子が飛び出るはず</div>
+              </div>
+              <div style="background:#f0fdf4;border-radius:8px;padding:10px 12px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#065f46;margin-bottom:4px;">✅ 実験の結果</div>
+                <div style="font-size:0.82rem;line-height:1.8;">どんなに明るくしても、周波数が低い光（赤色光など）では電子は一切出ない！</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 謎2 -->
+        <div style="border:2px solid #fca5a5;border-radius:10px;overflow:hidden;">
+          <div style="background:#fef2f2;padding:10px 14px;display:flex;align-items:center;gap:10px;">
+            <span style="background:#dc2626;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.82rem;flex-shrink:0;">2</span>
+            <span style="font-weight:800;color:#991b1b;font-size:0.88rem;">光が弱くても、周波数が高ければ電子が出る</span>
+          </div>
+          <div style="padding:10px 14px;background:white;">
+            <div class="two-col">
+              <div style="background:#fef2f2;border-radius:8px;padding:10px 12px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#dc2626;margin-bottom:4px;">❌ 古典波動論の予測</div>
+                <div style="font-size:0.82rem;line-height:1.8;">弱い光（暗い光）ではエネルギーが少ないから、電子は出ないはず</div>
+              </div>
+              <div style="background:#f0fdf4;border-radius:8px;padding:10px 12px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#065f46;margin-bottom:4px;">✅ 実験の結果</div>
+                <div style="font-size:0.82rem;line-height:1.8;">非常に弱い光でも、周波数が高い（紫外線など）と電子がすぐに飛び出す！</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 謎3 -->
+        <div style="border:2px solid #fca5a5;border-radius:10px;overflow:hidden;">
+          <div style="background:#fef2f2;padding:10px 14px;display:flex;align-items:center;gap:10px;">
+            <span style="background:#dc2626;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.82rem;flex-shrink:0;">3</span>
+            <span style="font-weight:800;color:#991b1b;font-size:0.88rem;">電子の速度（エネルギー）は光の強さではなく周波数で決まる</span>
+          </div>
+          <div style="padding:10px 14px;background:white;">
+            <div class="two-col">
+              <div style="background:#fef2f2;border-radius:8px;padding:10px 12px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#dc2626;margin-bottom:4px;">❌ 古典波動論の予測</div>
+                <div style="font-size:0.82rem;line-height:1.8;">光を強くするほど、飛び出す電子の速さも大きくなるはず</div>
+              </div>
+              <div style="background:#f0fdf4;border-radius:8px;padding:10px 12px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#065f46;margin-bottom:4px;">✅ 実験の結果</div>
+                <div style="font-size:0.82rem;line-height:1.8;">電子の速さは光の強さに関係なく、光の<strong>周波数だけ</strong>で決まる！</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="important-box">
+        <div class="box-label">💥 古典波動論の完全な敗北</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          これら3つの実験事実は、「光は波だ」という考え方では<strong>まったく説明できません</strong>。<br>
+          紫外線破局（第2章）に続いて、また古典理論が完全に失敗しました。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. アインシュタインの解決 -->
+  <div class="section-card">
+    <div class="section-header sh-green">💡 3. アインシュタインの天才的な解決（1905年）</div>
+    <div class="section-body">
+      <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;padding:14px 18px;margin-bottom:14px;">
+        <div style="font-weight:800;color:#065f46;font-size:0.88rem;margin-bottom:6px;">👨‍🔬 アルベルト・アインシュタイン（1879〜1955）</div>
+        <div style="font-size:0.85rem;line-height:1.9;color:#1e293b;">
+          1905年——「奇跡の年」。特許庁の職員だった26歳のアインシュタインが、この年だけで物理学の歴史を変える論文を<strong>4本</strong>発表した。<br>
+          光電効果の論文・ブラウン運動の論文・特殊相対性理論・質量とエネルギーの等価性（E=mc²）
+        </div>
+      </div>
+
+      <div class="text-block">アインシュタインは、プランクの量子仮説を<strong>本気で物理的な意味を持つもの</strong>として使いました。</div>
+
+      <div style="background:linear-gradient(135deg,#4c1d95,#7c3aed);border-radius:10px;padding:16px 20px;margin:12px 0;color:white;text-align:center;">
+        <div style="font-size:0.82rem;opacity:0.8;margin-bottom:8px;">アインシュタインの革命的な主張</div>
+        <div style="font-size:1.05rem;font-weight:800;line-height:1.8;">
+          「光はエネルギーの塊（粒子）として<br>
+          空間を飛んでいる！」<br>
+          <span style="font-size:0.85rem;opacity:0.9;font-weight:400;">この光の粒子を <strong style="color:#e9d5ff;">光子（フォトン / Photon）</strong> と呼ぶ</span>
+        </div>
+      </div>
+
+      <!-- 光子の性質 -->
+      <div style="font-weight:800;font-size:0.88rem;margin:14px 0 8px;color:#1e293b;">⚛️ 光子（フォトン）の性質</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#f5f3ff;padding:10px 14px;border-radius:8px;border-left:3px solid #7c3aed;">
+          <span class="step-num-badge">1</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;">エネルギーは周波数で決まる</div>
+            <div style="font-size:0.83rem;color:#1e293b;line-height:1.8;">光子1個のエネルギー E = hν（プランクの式をそのまま使用）。周波数が高いほど1個のエネルギーが大きい。</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#f5f3ff;padding:10px 14px;border-radius:8px;border-left:3px solid #7c3aed;">
+          <span class="step-num-badge">2</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;">電子1個に光子1個がぶつかる</div>
+            <div style="font-size:0.83rem;color:#1e293b;line-height:1.8;">光と電子の衝突は「1対1」。光を強くしても光子の数が増えるだけで、1個の光子のエネルギーは変わらない。</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#f5f3ff;padding:10px 14px;border-radius:8px;border-left:3px solid #7c3aed;">
+          <span class="step-num-badge">3</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:800;margin-bottom:3px;">仕事関数を超えると電子が出る</div>
+            <div style="font-size:0.83rem;color:#1e293b;line-height:1.8;">電子が金属から飛び出すのに必要な最低エネルギーを「仕事関数（W）」という。光子のエネルギー hν が W より大きければ電子が飛び出す。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 式の説明 -->
+      <div style="background:#1e293b;border-radius:10px;padding:16px 20px;margin:12px 0;">
+        <div style="text-align:center;margin-bottom:12px;">
+          <div style="font-size:1.2rem;font-weight:900;color:#e9d5ff;font-family:'Courier New',monospace;letter-spacing:2px;">
+            hν = W + Ek
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:0.8rem;">
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#a78bfa;font-weight:800;margin-bottom:3px;">hν</div>
+            <div style="color:#cbd5e1;line-height:1.6;">光子1個の<br>エネルギー</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#fbbf24;font-weight:800;margin-bottom:3px;">W</div>
+            <div style="color:#cbd5e1;line-height:1.6;">仕事関数<br>（飛び出す最低限）</div>
+          </div>
+          <div style="background:#334155;border-radius:6px;padding:8px;text-align:center;">
+            <div style="color:#34d399;font-weight:800;margin-bottom:3px;">Ek</div>
+            <div style="color:#cbd5e1;line-height:1.6;">飛び出した電子の<br>運動エネルギー</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- たとえ話 -->
+      <div class="amber-box">
+        <div class="box-label">🪨 たとえ話：岩を崖から落とす</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          崖の上の岩を落とすには、ある程度の力（仕事関数 = W）が必要。<br>
+          小石を何千個投げても岩は動かない（低周波の光をいくら強くしても電子は出ない）。<br>
+          でも大きな岩（高周波の光子1個）なら一撃で崖の岩を動かせる（電子が飛び出す）。<br>
+          <strong>「数より質」——これが光子の世界</strong>
+        </div>
+      </div>
+
+      <!-- クイック確認 -->
+      <div style="margin-top:14px;background:#f5f3ff;border:2px solid #c4b5fd;border-radius:10px;overflow:hidden;">
+        <div style="background:#7c3aed;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;">光電効果で電子が飛び出すかどうかを決めるのは何か？</div>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="q_pe_opts">
+            <button onclick="qAns('pe','光の強さ（明るさ）','光の周波数')" style="padding:9px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">光の強さ（明るさ）</button>
+            <button onclick="qAns('pe','光の周波数','光の周波数')" style="padding:9px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">光の周波数</button>
+            <button onclick="qAns('pe','光を当てる時間','光の周波数')" style="padding:9px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">光を当てる時間</button>
+            <button onclick="qAns('pe','金属の温度','光の周波数')" style="padding:9px 14px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:600;font-size:0.83rem;cursor:pointer;font-family:inherit;text-align:left;">金属の温度</button>
+          </div>
+          <div id="q_pe_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 3つの謎の解決 -->
+  <div class="section-card">
+    <div class="section-header sh-green">✅ 4. 光子論で3つの謎がすべて解決！</div>
+    <div class="section-body">
+      <div class="text-block">アインシュタインの光子論を使うと、3つの謎がすべてスッキリ説明できます。</div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#f0fdf4;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 16px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;">1</span>
+            <span style="font-weight:800;color:#065f46;font-size:0.88rem;">低周波では電子が出ない理由</span>
+          </div>
+          <div style="font-size:0.85rem;line-height:1.85;color:#1e293b;">低周波の光子は1個のエネルギー hν が小さい。仕事関数 W を超えられないから電子が出ない。光を強くしても光子の「数」が増えるだけで「1個のエネルギー」は変わらない。</div>
+        </div>
+        <div style="background:#f0fdf4;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 16px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;">2</span>
+            <span style="font-weight:800;color:#065f46;font-size:0.88rem;">弱い光でも高周波なら出る理由</span>
+          </div>
+          <div style="font-size:0.85rem;line-height:1.85;color:#1e293b;">高周波の光子は1個のエネルギーが大きい。たとえ数が少なくても（光が弱くても）、1個の光子のエネルギーが W を超えれば電子はすぐ飛び出す。</div>
+        </div>
+        <div style="background:#f0fdf4;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 16px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;">3</span>
+            <span style="font-weight:800;color:#065f46;font-size:0.88rem;">電子の速さが周波数で決まる理由</span>
+          </div>
+          <div style="font-size:0.85rem;line-height:1.85;color:#1e293b;">Ek = hν - W より、電子の運動エネルギーは光子のエネルギー hν から仕事関数 W を引いたもの。つまり周波数 ν が大きいほど電子が速くなる。光の強さ（光子の数）は関係ない。</div>
+        </div>
+      </div>
+
+      <div class="green-box" style="margin-top:14px;">
+        <div class="box-label">🏆 アインシュタイン、ノーベル賞へ（1921年）</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          アインシュタインのノーベル物理学賞受賞理由は<strong>「相対性理論」ではなく「光電効果の法則の発見」</strong>でした。<br>
+          相対性理論は当時まだ「証明不十分」と見なされていたからです。<br>
+          光電効果こそが、実験で検証された確かな業績でした。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 光の二重性 -->
+  <div class="section-card">
+    <div class="section-header sh-violet">🌊 5. 光の二重性——波であり粒子でもある</div>
+    <div class="section-body">
+      <div class="text-block">ここで重要な問いが生まれます。「光は波（マクスウェル）なのか、粒子（アインシュタイン）なのか？」</div>
+
+      <div style="background:linear-gradient(135deg,#1e3a8a,#7c3aed);border-radius:10px;padding:16px 20px;color:white;margin:12px 0;text-align:center;">
+        <div style="font-size:0.82rem;opacity:.8;margin-bottom:8px;">量子力学の驚くべき答え</div>
+        <div style="font-size:1.1rem;font-weight:800;line-height:1.7;">
+          「光は波<strong style="color:#fbbf24;">でもあり</strong>、粒子<strong style="color:#fbbf24;">でもある</strong>」<br>
+          <span style="font-size:0.82rem;font-weight:400;opacity:.9;">——これを「光の二重性（波粒二重性）」という</span>
+        </div>
+      </div>
+
+      <table class="chem-table">
+        <thead><tr><th>現象</th><th>波として説明</th><th>粒子として説明</th></tr></thead>
+        <tbody>
+          <tr><td>干渉・回折</td><td style="color:#065f46;font-weight:700;">✅ できる</td><td style="color:#dc2626;font-weight:700;">❌ 難しい</td></tr>
+          <tr><td>光電効果</td><td style="color:#dc2626;font-weight:700;">❌ できない</td><td style="color:#065f46;font-weight:700;">✅ できる</td></tr>
+          <tr><td>コンプトン散乱</td><td style="color:#dc2626;font-weight:700;">❌ できない</td><td style="color:#065f46;font-weight:700;">✅ できる</td></tr>
+          <tr><td>エネルギーの伝達</td><td style="color:#d97706;font-weight:700;">△ 一部のみ</td><td style="color:#065f46;font-weight:700;">✅ できる</td></tr>
+        </tbody>
+      </table>
+
+      <div class="warn-block">
+        ⚡ 「波と粒子のどちらが本当か」という問いに意味はない。光は「光子という量子的な存在」であり、観測の仕方によって波の性質と粒子の性質が現れる。これが量子力学の世界観の核心です。
+      </div>
+
+      <!-- 深掘りコラム -->
+      <div style="margin-top:14px;">
+        <button onclick="toggleDeep('young')" id="youngBtn" style="width:100%;padding:12px 16px;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;border:none;border-radius:10px;font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;">
+          <span>🔬 深掘り：二重スリット実験——量子力学最大の謎</span>
+          <span id="youngArrow" style="font-size:1.1rem;transition:transform 0.3s;">▼</span>
+        </button>
+        <div id="youngBody" style="display:none;background:#f5f3ff;border:2px solid #c4b5fd;border-radius:0 0 10px 10px;padding:18px 20px;font-size:0.88rem;line-height:2;">
+          <div style="font-weight:800;color:#4c1d95;margin-bottom:12px;">二重スリット実験——光は波か粒子か？</div>
+          <div style="background:white;border-radius:8px;padding:14px;border:1px solid #ddd6fe;margin-bottom:12px;">
+            <div style="font-size:0.85rem;line-height:2;">
+              <strong>実験：</strong> 板に2本の細い隙間（スリット）を開け、光を当てる。<br><br>
+              <strong>波だとしたら：</strong> 2つの波が干渉して「縞模様（干渉縞）」が現れるはず → <span style="color:#059669;font-weight:700;">実際に縞模様が出る ✅</span><br><br>
+              <strong>粒子だとしたら：</strong> どちらかのスリットを通って2本の帯が現れるはず → <span style="color:#dc2626;font-weight:700;">縞模様が出るのはおかしい ❌</span>
+            </div>
+          </div>
+          <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+            <div style="font-weight:800;color:#dc2626;margin-bottom:6px;">🤯 さらに驚くべき事実</div>
+            <div style="font-size:0.83rem;line-height:1.9;">光子を「1個ずつ」発射しても、やがて縞模様が現れる！<br>
+            これは光子1個が「2つのスリットを同時に通る」ことを意味する。<br>
+            しかしどちらのスリットを通ったか「観測」しようとすると、縞模様が消えて2本の帯になる。<br><br>
+            <strong>観測すること自体が現実を変えてしまう——これが量子力学の本質です。</strong></div>
+          </div>
+          <div style="background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;border-radius:8px;padding:12px 14px;font-size:0.83rem;line-height:1.9;">
+            ファインマン（ノーベル賞物理学者）：「二重スリット実験は量子力学の謎をすべて含んでいる。これを理解した人は誰もいない。ただ使えるだけだ。」
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. まとめ -->
+  <div class="section-card">
+    <div class="section-header sh-purple">✅ 6. 第3章のまとめ</div>
+    <div class="section-body">
+      <div class="timeline">
+        <div class="tl-item">
+          <p class="tl-year">1887年</p>
+          <p class="tl-event">ヘルツ、光電効果を発見</p>
+          <p class="tl-detail">金属に紫外線を当てると電子が飛び出す現象を偶然発見した。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">問題</p>
+          <p class="tl-event">古典波動論では説明できない3つの謎</p>
+          <p class="tl-detail">①低周波では電子が出ない ②弱くても高周波なら出る ③電子の速さは周波数で決まる</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1905年</p>
+          <p class="tl-event">アインシュタイン、光子論を発表</p>
+          <p class="tl-detail">「光は光子（フォトン）という粒子の集まり」。hν = W + Ek で3つの謎をすべて解決。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1921年</p>
+          <p class="tl-event">ノーベル物理学賞受賞</p>
+          <p class="tl-detail">受賞理由は相対性理論ではなく「光電効果の法則の発見」。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">結論</p>
+          <p class="tl-event">光の波粒二重性</p>
+          <p class="tl-detail">光は波でもあり粒子でもある。どちらか一方だけが「正しい」のではない。</p>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#4c1d95,#7c3aed);border-radius:10px;padding:14px 18px;color:white;margin-top:4px;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 第4章への問い</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          光が「粒子の性質を持つ」なら——逆に「電子（粒子）も波の性質を持つのではないか？」<br>
+          この逆転の発想が次章「ド・ブロイの物質波」へとつながります。<br>
+          <strong style="color:#e9d5ff;">「すべての粒子は波でもある」——量子力学の核心へ。</strong>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <button class="ch-nav-btn" onclick="alert('quantum_ch2_gamba.htmlを開いてください')">← 第2章に戻る</button>
+        <button class="ch-nav-btn primary" onclick="alert('第4章は準備中です')">第4章へ進む →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-learn -->
+
+
+<!-- ========== SIMULATOR ========== -->
+<div id="tab-sim" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-purple">⚡ 光電効果シミュレーター</div>
+    <div class="section-body">
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;line-height:1.8;">
+        周波数と強さを変えて、電子が飛び出す条件を実験してみましょう。<br>
+        <strong>仕事関数 W = 4.0（単位：hν）</strong>に設定しています。
+      </div>
+
+      <div class="sim-wrap">
+        <div class="sim-title">⚡ 光電効果シミュレーター</div>
+        <div class="sim-controls">
+          <div class="sim-ctrl-group">
+            <div class="sim-ctrl-label">光の周波数（色）</div>
+            <input type="range" min="1" max="10" value="3" id="freqSlider" oninput="updateSim()" class="sim-range">
+            <div class="sim-val" id="freqVal">周波数: 3 → エネルギー: 3hν（赤色光）</div>
+          </div>
+          <div class="sim-ctrl-group">
+            <div class="sim-ctrl-label">光の強さ（明るさ）</div>
+            <input type="range" min="1" max="10" value="5" id="intSlider" oninput="updateSim()" class="sim-range">
+            <div class="sim-val" id="intVal">強さ: 5（光子の数: 5個）</div>
+          </div>
+        </div>
+        <div class="sim-screen" id="simScreen">
+          <div class="sim-photon-area" id="simPhotonArea"></div>
+          <div class="sim-metal">
+            <span class="sim-metal-label">金属板（仕事関数 W = 4hν）</span>
+          </div>
+        </div>
+        <div class="sim-result" id="simResult">← スライダーを動かして実験しよう</div>
+      </div>
+
+      <!-- 実験問題 -->
+      <div style="background:#f5f3ff;border:2px solid #c4b5fd;border-radius:10px;padding:14px 18px;margin-top:14px;">
+        <div style="font-weight:800;color:#4c1d95;font-size:0.88rem;margin-bottom:10px;">🧪 実験課題</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;">
+          <div style="background:white;border-radius:6px;padding:8px 12px;border:1px solid #ddd6fe;">① 周波数を3にして、強さをMAXにしてみよう。電子は出るか？</div>
+          <div style="background:white;border-radius:6px;padding:8px 12px;border:1px solid #ddd6fe;">② 周波数を5にして、強さを1（最小）にしてみよう。電子は出るか？</div>
+          <div style="background:white;border-radius:6px;padding:8px 12px;border:1px solid #ddd6fe;">③ 電子が「ちょうど出始める」周波数はいくつか？</div>
+        </div>
+        <div style="margin-top:10px;">
+          <button onclick="toggleDeep('simAns')" id="simAnsBtn" style="background:#7c3aed;color:white;border:none;border-radius:6px;padding:7px 16px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit;">答えを見る ▼</button>
+          <div id="simAnsBody" style="display:none;margin-top:8px;background:white;border-radius:8px;padding:12px 14px;border:1px solid #ddd6fe;font-size:0.83rem;line-height:2;">
+            ① 周波数3では hν = 3hν &lt; W = 4hν なので、<strong style="color:#dc2626;">どんなに強くしても電子は出ない</strong>。<br>
+            ② 周波数5では hν = 5hν &gt; W = 4hν なので、<strong style="color:#059669;">弱くても電子は出る</strong>。<br>
+            ③ <strong>周波数4が境界（閾値周波数）</strong>。hν = W のとき電子はギリギリ出る（でも速度は0）。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-sim -->
+
+
+<!-- ========== FILL ========== -->
+<div id="tab-fill" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-amber">✏️ 穴埋めチャレンジ</div>
+    <div class="section-body">
+      <div class="timer-row">
+        <span class="timer-display" id="timerDisp">00:00</span>
+        <div class="challenge-bar" style="margin:0;">
+          <button class="btn btn-primary" id="btnStart" onclick="startChallenge()">▶ スタート</button>
+          <button class="btn btn-amber" id="btnHint" onclick="showHint()" style="display:none;">💡 ヒント</button>
+          <button class="btn btn-gray" id="btnReset" onclick="resetChallenge()" style="display:none;">↺ リセット</button>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 10 正解</div>
+      <div class="word-bank hidden" id="wordBank"></div>
+
+      <div class="fill-text" id="fillText" style="margin-top:16px;line-height:3.2;">
+        金属に光を当てると電子が飛び出す現象を「<span class="blank" data-ans="光電効果">光電効果</span>」という。
+        1887年に<span class="blank" data-ans="ヘルツ">ヘルツ</span>が発見した。<br><br>
+
+        古典波動論では「光を<span class="blank" data-ans="強く">強く</span>すれば電子が出るはず」と予測したが、
+        実際は光の<span class="blank" data-ans="周波数">周波数</span>が低いと電子は出なかった。<br><br>
+
+        1905年、<span class="blank" data-ans="アインシュタイン">アインシュタイン</span>は「光は<span class="blank" data-ans="光子（フォトン）">光子（フォトン）</span>という粒子の集まりだ」と提唱した。
+        光子1個のエネルギーは <span class="blank" data-ans="hν">hν</span> で表される。<br><br>
+
+        電子が金属から飛び出すのに必要な最低エネルギーを「<span class="blank" data-ans="仕事関数">仕事関数</span>（W）」という。
+        飛び出した電子の運動エネルギーは <span class="blank" data-ans="hν - W">hν - W</span> になる。<br><br>
+
+        光は波としての性質と粒子としての性質を両方持つ。これを「<span class="blank" data-ans="波粒二重性">波粒二重性</span>」という。
+        アインシュタインがこの業績で<span class="blank" data-ans="ノーベル賞">ノーベル賞</span>を受賞したのは1921年のことである。
+      </div>
+
+      <div class="score-board" id="scoreBoard" style="display:none;">
+        <div class="score-item"><div class="score-num" id="scoreCorrect">0</div><div class="score-sub">正解</div></div>
+        <div class="score-item"><div class="score-num" id="scoreMiss">0</div><div class="score-sub">ミス</div></div>
+        <div class="score-item"><div class="score-num" id="scoreTime">0:00</div><div class="score-sub">タイム</div></div>
+        <div class="grade-badge grade-A" id="gradeBadge">A</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== QUIZ ========== -->
+<div id="tab-quiz" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-blue">🔬 確認テスト（全6問）</div>
+    <div class="section-body">
+      <div id="quizContainer"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-gray" onclick="resetQuiz()">↺ もう一度</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== FLASH CARD ========== -->
+<div id="tab-flash" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-purple">🃏 フラッシュカード（全8枚）</div>
+    <div class="section-body">
+      <div class="fc-speed-row">
+        <span class="fc-speed-lbl">自動めくり：</span>
+        <button class="fc-speed-btn active" id="fcBtn0" onclick="setFcSpeed(0)">手動</button>
+        <button class="fc-speed-btn" id="fcBtn1" onclick="setFcSpeed(1)">1秒</button>
+        <button class="fc-speed-btn" id="fcBtn2" onclick="setFcSpeed(2)">2秒</button>
+        <button class="fc-speed-btn" id="fcBtn3" onclick="setFcSpeed(3)">3秒</button>
+        <button class="fc-play-btn" id="fcPlayBtn" onclick="toggleFcAuto()">▶ 再生</button>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc-inner" id="fcInner" onclick="flipFc()">
+          <div class="fc-face">
+            <p class="fc-tag">問い</p>
+            <p class="fc-q" id="fcQ"></p>
+            <span class="fc-hint">クリックして答えを見る</span>
+          </div>
+          <div class="fc-face fc-back-face">
+            <p class="fc-tag">答え</p>
+            <p class="fc-a" id="fcA"></p>
+            <span class="fc-hint">クリックして問いに戻る</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-progress"><div class="fc-bar" id="fcBar" style="width:0%"></div></div>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" onclick="fcMove(-1)">← 前へ</button>
+        <span class="fc-counter" id="fcCounter">1 / 8</span>
+        <button class="fc-nav-btn" onclick="fcMove(1)">次へ →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===== TAB =====
+function showTab(id,e){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  e.target.classList.add('active');
+}
+
+// ===== INLINE QUIZ =====
+var qMsgs={
+  pe:{ok:'✅ 正解！光電効果で電子が飛び出すかどうかは「光の周波数」で決まります。光子1個のエネルギー hν が仕事関数 W を超えないと電子は飛び出しません。',
+      ng:'❌ 不正解。正解は「光の周波数」です。光の強さ（明るさ）を変えても光子1個のエネルギーは変わりません。'}
+};
+function qAns(id,chosen,correct){
+  var opts=document.querySelectorAll('#q_'+id+'_opts button');
+  var fb=document.getElementById('q_'+id+'_fb');
+  opts.forEach(function(b){b.disabled=true;b.style.pointerEvents='none';});
+  var isOk=chosen===correct;
+  opts.forEach(function(b){
+    if(b.textContent.trim()===correct){b.style.background='#dcfce7';b.style.borderColor='#059669';b.style.color='#166534';}
+    else if(b.textContent.trim()===chosen&&!isOk){b.style.background='#fef2f2';b.style.borderColor='#dc2626';b.style.color='#dc2626';}
+  });
+  fb.style.display='block';
+  fb.style.background=isOk?'#dcfce7':'#fef2f2';
+  fb.style.borderLeft='4px solid '+(isOk?'#059669':'#dc2626');
+  fb.innerHTML='<div style="font-weight:700;color:'+(isOk?'#065f46':'#dc2626')+';">'+(qMsgs[id]?(isOk?qMsgs[id].ok:qMsgs[id].ng):'')+'</div>';
+  if(isOk) launchConfetti(5);
+}
+
+// ===== DEEP TOGGLE =====
+function toggleDeep(id){
+  var body=document.getElementById(id+'Body');
+  var arrow=document.getElementById(id+'Arrow');
+  if(!body) return;
+  var open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  if(arrow) arrow.style.transform=open?'':'rotate(180deg)';
+}
+
+// ===== SIMULATOR =====
+var simColors=['#7f1d1d','#dc2626','#f97316','#eab308','#84cc16','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#a855f7'];
+var simNames=['赤外線に近い赤','赤色光','橙色光','黄色光','黄緑光','緑色光','シアン光','青色光','紫色光','紫外線'];
+var simPhotons=[];
+var simAnimFrame=null;
+
+function updateSim(){
+  var freq=parseInt(document.getElementById('freqSlider').value);
+  var intensity=parseInt(document.getElementById('intSlider').value);
+  var W=4;
+  var energy=freq;
+  var color=simColors[freq-1];
+  var name=simNames[freq-1];
+  document.getElementById('freqVal').textContent='周波数: '+freq+' → エネルギー: '+energy+'hν（'+name+'）';
+  document.getElementById('intVal').textContent='強さ: '+intensity+'（光子の数: '+intensity+'個）';
+  var canEmit=energy>W;
+  var result=document.getElementById('simResult');
+  var area=document.getElementById('simPhotonArea');
+  area.innerHTML='';
+  // 光子を表示
+  for(var i=0;i<intensity;i++){
+    var ph=document.createElement('div');
+    var x=20+Math.random()*60;
+    ph.style.cssText='position:absolute;width:10px;height:10px;border-radius:50%;background:'+color+';left:'+x+'%;top:'+(10+Math.random()*30)+'%;box-shadow:0 0 6px '+color+';';
+    area.appendChild(ph);
+    // 矢印（下向き）
+    var arr=document.createElement('div');
+    arr.style.cssText='position:absolute;left:calc('+x+'% + 1px);top:calc('+(10+Math.random()*30)+'% + 14px);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:8px solid '+color+';';
+    area.appendChild(arr);
+  }
+  if(canEmit){
+    result.className='sim-result ok';
+    result.textContent='✅ 電子が飛び出す！ hν('+energy+') > W('+W+')。余剰エネルギー: '+(energy-W)+'hν が電子の速さになる。';
+    // 電子を表示
+    for(var j=0;j<Math.min(intensity,5);j++){
+      var el=document.createElement('div');
+      el.style.cssText='position:absolute;width:8px;height:8px;border-radius:50%;background:#fbbf24;left:'+(15+j*15)+'%;top:40%;box-shadow:0 0 6px #fbbf24;animation:ejectEl 0.8s ease-out '+j*0.1+'s forwards;';
+      area.appendChild(el);
+    }
+    launchConfetti(3);
+  } else {
+    result.className='sim-result ng';
+    result.textContent='❌ 電子は出ない。hν('+energy+') ≤ W('+W+')。周波数を上げてみよう！';
+  }
+}
+
+// ===== FILL BLANK =====
+var WORDS=['光電効果','ヘルツ','強く','周波数','アインシュタイン','光子（フォトン）','hν','仕事関数','hν - W','波粒二重性','ノーベル賞'];
+var timerInterval=null,timerSeconds=0,timerRunning=false,totalBlanks=0,correctCount=0,missCount=0,activeBlank=null;
+
+function updateTimer(){timerSeconds++;var m=Math.floor(timerSeconds/60).toString().padStart(2,'0');var s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisp').textContent=m+':'+s;}
+function startChallenge(){
+  timerSeconds=0;correctCount=0;missCount=0;activeBlank=null;
+  document.getElementById('scoreBoard').style.display='none';
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnHint').style.display='';
+  document.getElementById('btnReset').style.display='';
+  var blanks=document.querySelectorAll('#fillText .blank');
+  totalBlanks=blanks.length;
+  blanks.forEach(function(b){b.classList.remove('revealed');b.classList.add('hidden');b.dataset.done='false';b.style.boxShadow='';b.style.cursor='pointer';b.onclick=function(){selectBlank(b);};});
+  var allW=WORDS.slice().sort(function(){return Math.random()-0.5;});
+  var wb=document.getElementById('wordBank');wb.innerHTML='';wb.classList.remove('hidden');
+  allW.forEach(function(w){var chip=document.createElement('span');chip.className='word-chip';chip.textContent=w;chip.onclick=function(){fillWithWord(w,chip);};wb.appendChild(chip);});
+  updateProgress();
+  if(timerInterval) clearInterval(timerInterval);
+  timerRunning=true;
+  timerInterval=setInterval(function(){if(timerRunning)updateTimer();},1000);
+}
+function selectBlank(b){if(b.dataset.done==='true')return;document.querySelectorAll('#fillText .blank').forEach(function(el){if(el.dataset.done!=='true')el.style.boxShadow='';});activeBlank=b;b.style.boxShadow='0 0 0 3px #7c3aed';}
+function fillWithWord(word,chip){
+  if(!activeBlank){var bl=document.querySelectorAll('#fillText .blank');for(var i=0;i<bl.length;i++){if(bl[i].dataset.done!=='true'){activeBlank=bl[i];break;}}}
+  if(!activeBlank)return;
+  if(word===activeBlank.dataset.ans){activeBlank.textContent=word;activeBlank.classList.remove('hidden');activeBlank.classList.add('revealed');activeBlank.dataset.done='true';activeBlank.style.boxShadow='';activeBlank.onclick=null;activeBlank.style.cursor='default';correctCount++;chip.style.opacity='0.35';chip.style.pointerEvents='none';launchConfetti(3);activeBlank=null;}
+  else{missCount++;var prev=activeBlank;prev.style.boxShadow='0 0 0 3px #dc2626';setTimeout(function(){if(prev.dataset.done!=='true')prev.style.boxShadow='0 0 0 3px #7c3aed';},600);}
+  updateProgress();
+  if(correctCount===totalBlanks)finishChallenge();
+}
+function updateProgress(){var pct=totalBlanks>0?Math.round(correctCount/totalBlanks*100):0;document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressLabel').textContent=correctCount+' / '+totalBlanks+' 正解';}
+function showHint(){timerRunning=false;document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden');b.classList.add('revealed');});}
+function resetChallenge(){clearInterval(timerInterval);timerRunning=false;timerSeconds=0;activeBlank=null;document.getElementById('timerDisp').textContent='00:00';document.getElementById('progressBar').style.width='0%';document.getElementById('progressLabel').textContent='0 / 10 正解';document.getElementById('btnStart').style.display='';document.getElementById('btnHint').style.display='none';document.getElementById('btnReset').style.display='none';document.getElementById('wordBank').classList.add('hidden');document.getElementById('scoreBoard').style.display='none';document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden','revealed');b.style.boxShadow='';b.style.cursor='default';b.onclick=null;b.dataset.done='false';});}
+function finishChallenge(){timerRunning=false;clearInterval(timerInterval);document.getElementById('wordBank').classList.add('hidden');var m=Math.floor(timerSeconds/60);var s=timerSeconds%60;document.getElementById('scoreCorrect').textContent=correctCount;document.getElementById('scoreMiss').textContent=missCount;document.getElementById('scoreTime').textContent=m+':'+s.toString().padStart(2,'0');var acc=correctCount/Math.max(1,correctCount+missCount);var grade,gc;if(acc>=0.9&&timerSeconds<120){grade='A';gc='grade-A';launchConfetti(30);}else if(acc>=0.7){grade='B';gc='grade-B';}else{grade='C';gc='grade-C';}var gb=document.getElementById('gradeBadge');gb.textContent=grade;gb.className='grade-badge '+gc;document.getElementById('scoreBoard').style.display='flex';}
+
+// ===== QUIZ =====
+var quizData=[
+  {q:'光電効果を最初に発見したのは誰か？',opts:['アインシュタイン','プランク','ヘルツ','マクスウェル'],ans:2,exp:'1887年、ヘルツが金属に紫外線を当てると電子が飛び出す現象を偶然発見しました。'},
+  {q:'古典波動論で光電効果を説明しようとしたとき、どんな問題があったか？',opts:['光が速すぎて計算できない','光を強くしても低周波では電子が出ないことが説明できない','光は波なので電子を動かせないはず','金属が溶けてしまうはず'],ans:1,exp:'古典波動論では「光を強くすれば電子が出るはず」と予測しましたが、実際は周波数が低いと強くしても電子は出ませんでした。'},
+  {q:'アインシュタインが光電効果を説明するために導入した概念は何か？',opts:['電磁波','プランク定数','光子（フォトン）','量子数'],ans:2,exp:'アインシュタインは「光は光子（フォトン）という粒子の集まり」と提唱し、光電効果のすべての謎を説明しました。'},
+  {q:'光電効果の式 hν = W + Ek において、W は何を表すか？',opts:['光子のエネルギー','電子の運動エネルギー','仕事関数（電子が飛び出すのに必要な最低エネルギー）','プランク定数'],ans:2,exp:'W は仕事関数といい、電子が金属から飛び出すのに必要な最低限のエネルギーです。これは金属の種類によって異なります。'},
+  {q:'アインシュタインがノーベル物理学賞を受賞した理由は何か？',opts:['特殊相対性理論','一般相対性理論','光電効果の法則の発見','量子力学の確立'],ans:2,exp:'アインシュタインの1921年のノーベル賞受賞理由は「光電効果の法則の発見」です。相対性理論ではありません。'},
+  {q:'「光の波粒二重性」とはどういう意味か？',opts:['光は波でも粒子でもない','光は観測方法によって波としても粒子としても振る舞う','光は粒子であり波は間違い','光は波であり粒子は比喩にすぎない'],ans:1,exp:'光は「波」としても「粒子」としても振る舞います。どちらか一方だけが正しいのではなく、光は両方の性質を持つ量子的な存在です。'},
+];
+var quizState=[];
+function buildQuiz(){
+  quizState=quizData.map(function(){return{answered:false};});
+  var c=document.getElementById('quizContainer');
+  c.innerHTML=quizData.map(function(q,qi){
+    return '<div class="quiz-card" id="qc'+qi+'"><div class="quiz-q">Q'+(qi+1)+'. '+q.q+'</div><div class="quiz-opts">'+
+      q.opts.map(function(opt,oi){return '<button class="quiz-opt" onclick="answerQuiz('+qi+','+oi+')">'+opt+'</button>';}).join('')+
+      '</div><div class="quiz-feedback" id="qf'+qi+'"></div></div>';
+  }).join('');
+}
+function answerQuiz(qi,oi){
+  if(quizState[qi].answered)return;
+  quizState[qi].answered=true;
+  var q=quizData[qi];
+  var opts=document.querySelectorAll('#qc'+qi+' .quiz-opt');
+  var fb=document.getElementById('qf'+qi);
+  opts.forEach(function(o){o.disabled=true;});
+  if(oi===q.ans){opts[oi].classList.add('correct');fb.className='quiz-feedback show ok';fb.textContent='✅ 正解！ '+q.exp;launchConfetti(5);}
+  else{opts[oi].classList.add('wrong');opts[q.ans].classList.add('correct');fb.className='quiz-feedback show ng';fb.textContent='❌ 不正解。正解は「'+q.opts[q.ans]+'」。'+q.exp;}
+}
+function resetQuiz(){buildQuiz();}
+
+// ===== FLASH CARD =====
+var fcCards=[
+  {q:'光電効果とは何か？',a:'金属に光を当てると電子が飛び出す現象。1887年ヘルツが発見。古典波動論では説明できなかった。'},
+  {q:'光電効果で電子が出るかどうかを決めるのは何か？',a:'光の周波数。光子1個のエネルギー hν が仕事関数 W を超えるかどうかで決まる。光の強さ（明るさ）は関係ない。'},
+  {q:'「仕事関数（W）」とは何か？',a:'電子が金属から飛び出すために必要な最低限のエネルギー。金属の種類によって異なる。hν ＞ W のとき電子が出る。'},
+  {q:'光電効果の式 hν = W + Ek を説明せよ。',a:'hν = 光子1個のエネルギー、W = 仕事関数、Ek = 飛び出した電子の運動エネルギー。光子のエネルギーが仕事関数を超えた分が電子の速さになる。'},
+  {q:'アインシュタインはなぜ光電効果でノーベル賞を受賞したか？',a:'「光は光子（フォトン）という粒子の集まり」という光量子仮説で光電効果を完全に説明した（1905年）。受賞は1921年。相対性理論ではない。'},
+  {q:'「波粒二重性」とは何か？',a:'光が波としての性質と粒子としての性質を両方持つこと。干渉・回折は波、光電効果は粒子で説明。どちらか一方が正しいのではない。'},
+  {q:'二重スリット実験で何がわかるか？',a:'光子1個ずつ発射しても干渉縞が現れる→光子は「2つのスリットを同時に通る」。観測すると縞模様が消える→観測が現実を変える。量子力学の核心。'},
+  {q:'光子（フォトン）の性質を3つ挙げよ。',a:'① エネルギーは E = hν（周波数で決まる）② 電子1個と光子1個が1対1で衝突 ③ 光を強くしても光子1個のエネルギーは変わらず光子の数が増えるだけ'},
+];
+var fcIdx=0,fcFlipped=false,fcTimer=null,fcSpeed=0;
+function fcRender(){
+  var c=fcCards[fcIdx];
+  document.getElementById('fcQ').textContent=c.q;
+  document.getElementById('fcA').textContent=c.a;
+  document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');
+  document.getElementById('fcCounter').textContent=(fcIdx+1)+' / '+fcCards.length;
+  document.getElementById('fcBar').style.width=Math.round(fcIdx/(fcCards.length-1)*100)+'%';
+}
+function flipFc(){fcFlipped=!fcFlipped;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');}
+function fcMove(dir){stopFcAuto();fcFlipped=false;fcIdx=(fcIdx+dir+fcCards.length)%fcCards.length;fcRender();}
+function setFcSpeed(s){fcSpeed=s;stopFcAuto();[0,1,2,3].forEach(function(i){document.getElementById('fcBtn'+i).classList.toggle('active',i===s);});fcRender();}
+function stopFcAuto(){if(fcTimer){clearInterval(fcTimer);fcTimer=null;}document.getElementById('fcPlayBtn').textContent='▶ 再生';document.getElementById('fcPlayBtn').classList.remove('stop');}
+function toggleFcAuto(){if(fcTimer){stopFcAuto();return;}if(fcSpeed===0)return;document.getElementById('fcPlayBtn').textContent='■ 停止';document.getElementById('fcPlayBtn').classList.add('stop');fcTimer=setInterval(function(){fcFlipped=false;fcIdx=(fcIdx+1)%fcCards.length;fcRender();if(fcIdx===0){stopFcAuto();}},fcSpeed*1000);}
+
+// ===== CONFETTI =====
+function launchConfetti(n){var colors=['#fbbf24','#60a5fa','#34d399','#f87171','#a78bfa'];for(var i=0;i<n;i++){var el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(el);setTimeout(function(e){return function(){e.remove();};}(el),2000);}}
+
+// 初期化
+buildQuiz();
+fcRender();
+updateSim();
+</script>
+</body>
+</html>

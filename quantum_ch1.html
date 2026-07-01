@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学への道 第1章</title>
+<style>
+  :root {
+    --primary:#2563eb; --primary-dark:#1d4ed8;
+    --accent:#059669; --accent2:#d97706; --accent3:#7c3aed;
+    --danger:#dc2626; --bg:#f0f4ff; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --yellow-hint:#fef9c3; --blank-border:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.15);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#fbbf24;}
+  .header-sub{font-size:0.75rem;opacity:0.8;}
+  .chapter-title-bar{padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .chapter-badge{background:#fbbf24;color:#1e3a8a;font-weight:900;font-size:0.75rem;padding:3px 10px;border-radius:20px;}
+  .chapter-title-text{font-size:1.1rem;font-weight:700;}
+  .tab-bar{display:flex;background:white;border-bottom:2px solid var(--border);overflow-x:auto;padding:0 16px;gap:4px;}
+  .tab-btn{padding:10px 16px;border:none;background:none;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit;}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab-btn:hover{color:var(--primary);}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+  .tab-content{display:none;} .tab-content.active{display:block;}
+  .section-card{background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);margin-bottom:20px;overflow:hidden;}
+  .section-header{padding:14px 20px;font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .sh-blue{background:#eff6ff;border-left:4px solid var(--primary);color:#1e40af;}
+  .sh-green{background:#ecfdf5;border-left:4px solid var(--accent);color:#065f46;}
+  .sh-amber{background:#fffbeb;border-left:4px solid var(--accent2);color:#92400e;}
+  .sh-purple{background:#f5f3ff;border-left:4px solid var(--accent3);color:#4c1d95;}
+  .sh-red{background:#fef2f2;border-left:4px solid var(--danger);color:#991b1b;}
+  .sh-teal{background:#f0fdfa;border-left:4px solid #0d9488;color:#134e4a;}
+  .section-body{padding:18px 20px;}
+  .text-block{font-size:0.92rem;line-height:1.9;margin-bottom:12px;}
+  .key-box{background:#eff6ff;border:2px solid #93c5fd;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .key-box .box-label{font-weight:800;color:var(--primary);font-size:0.82rem;margin-bottom:6px;}
+  .important-box{background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .important-box .box-label{font-weight:800;color:var(--danger);font-size:0.82rem;margin-bottom:6px;}
+  .green-box{background:#ecfdf5;border:2px solid #6ee7b7;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .green-box .box-label{font-weight:800;color:#065f46;font-size:0.82rem;margin-bottom:6px;}
+  .amber-box{background:#fffbeb;border:2px solid #fcd34d;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .amber-box .box-label{font-weight:800;color:#92400e;font-size:0.82rem;margin-bottom:6px;}
+  .note-block{background:#f0fdf4;border-left:3px solid var(--accent);padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .warn-block{background:#fff7ed;border-left:3px solid var(--accent2);padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;}
+  .chem-table{width:100%;border-collapse:collapse;font-size:0.87rem;margin:12px 0;}
+  .chem-table th{background:#1e40af;color:white;padding:8px 12px;text-align:center;font-weight:700;}
+  .chem-table td{padding:8px 12px;border:1px solid #dbeafe;text-align:center;line-height:1.7;}
+  .chem-table tr:nth-child(even) td{background:#f0f7ff;}
+  .formula{font-family:'Courier New',monospace;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;font-size:0.88rem;margin:8px 0;line-height:2.1;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr;}}
+  .step-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:0.88rem;}
+  .step-box-sm{background:white;border:2px solid var(--primary);border-radius:6px;padding:5px 12px;font-weight:700;text-align:center;}
+  .step-arrow{color:var(--primary);font-size:1.2rem;font-weight:900;}
+  .calc-step{background:#f8fafc;border-radius:8px;padding:12px 16px;margin:8px 0;border-left:3px solid var(--primary);font-size:0.88rem;line-height:2;}
+  .calc-step .step-num{display:inline-block;background:var(--primary);color:white;border-radius:50%;width:20px;height:20px;text-align:center;font-size:0.72rem;font-weight:800;line-height:20px;margin-right:6px;}
+
+  /* FILL */
+  .fill-text{font-size:0.92rem;line-height:2.4;}
+  .blank{display:inline-block;min-width:80px;padding:2px 8px;border-radius:4px;border-bottom:2px solid var(--blank-border);background:var(--yellow-hint);color:#92400e;font-weight:700;text-align:center;transition:all 0.3s;cursor:default;}
+  .blank.hidden{color:transparent;background:#e5e7eb;border-bottom-color:#9ca3af;}
+  .blank.revealed{background:#dcfce7;color:#166534;border-bottom-color:var(--accent);}
+  .challenge-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 8px;}
+  .btn{padding:7px 16px;border-radius:6px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.18s;font-family:inherit;}
+  .btn-primary{background:var(--primary);color:white;} .btn-primary:hover{background:var(--primary-dark);}
+  .btn-amber{background:var(--accent2);color:white;} .btn-amber:hover{background:#b45309;}
+  .btn-gray{background:#94a3b8;color:white;} .btn-gray:hover{background:#64748b;}
+  .word-bank{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:10px 12px;background:#f1f5f9;border-radius:8px;font-size:0.85rem;min-height:38px;}
+  .word-bank.hidden{display:none;}
+  .word-chip{background:white;border:1.5px solid #cbd5e1;border-radius:4px;padding:2px 10px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+  .word-chip:hover{background:#dbeafe;border-color:var(--primary);}
+  .progress-bar-wrap{background:#e2e8f0;border-radius:99px;height:7px;margin:8px 0 4px;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.4s;}
+  .progress-label{font-size:0.78rem;color:var(--muted);}
+  .timer-display{font-size:1.1rem;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .score-board{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;border-radius:10px;padding:14px 18px;margin-top:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .score-item{text-align:center;} .score-num{font-size:1.6rem;font-weight:900;} .score-sub{font-size:0.72rem;opacity:0.8;}
+  .grade-badge{font-size:2rem;font-weight:900;padding:6px 16px;border-radius:8px;margin-left:auto;}
+  .grade-A{background:#fbbf24;color:#1e3a8a;} .grade-B{background:#60a5fa;color:white;} .grade-C{background:#94a3b8;color:white;}
+
+  /* QUIZ */
+  .quiz-card{border:2px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;}
+  .quiz-q{font-weight:700;font-size:0.9rem;margin-bottom:12px;line-height:1.7;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:9px 14px;border:2px solid var(--border);border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all 0.15s;background:white;font-family:inherit;text-align:left;}
+  .quiz-opt:hover{border-color:var(--primary);background:#eff6ff;}
+  .quiz-opt.correct{background:#dcfce7;border-color:var(--accent);color:#166534;font-weight:700;}
+  .quiz-opt.wrong{background:#fef2f2;border-color:var(--danger);color:var(--danger);}
+  .quiz-feedback{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.85rem;display:none;font-weight:600;line-height:1.8;}
+  .quiz-feedback.show{display:block;} .quiz-feedback.ok{background:#dcfce7;color:#166534;} .quiz-feedback.ng{background:#fef2f2;color:var(--danger);}
+
+  /* フラッシュカード */
+  .fc-wrap{perspective:900px;margin:10px 0;}
+  .fc-inner{position:relative;min-height:110px;transform-style:preserve-3d;transition:transform 0.4s ease;cursor:pointer;}
+  .fc-inner.flipped{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;background:white;border:2px solid var(--border);border-radius:10px;padding:16px 18px 36px;min-height:110px;}
+  .fc-back-face{transform:rotateY(180deg);background:#eff6ff;border-color:#93c5fd;}
+  .fc-tag{font-size:0.75rem;color:var(--muted);margin-bottom:6px;}
+  .fc-q{font-size:0.95rem;font-weight:700;line-height:1.6;}
+  .fc-a{font-size:0.88rem;color:#1e40af;line-height:1.8;}
+  .fc-hint{position:absolute;bottom:10px;right:14px;font-size:0.72rem;color:var(--muted);}
+  .fc-nav{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .fc-nav-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:background 0.15s;}
+  .fc-nav-btn:hover{background:#eff6ff;}
+  .fc-counter{flex:1;text-align:center;font-size:0.8rem;color:var(--muted);}
+  .fc-progress{height:5px;background:#e2e8f0;border-radius:99px;margin-top:6px;overflow:hidden;}
+  .fc-bar{height:100%;background:var(--primary);border-radius:99px;transition:width 0.3s;}
+  .fc-speed-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .fc-speed-lbl{font-size:0.78rem;color:var(--muted);}
+  .fc-speed-btn{background:white;border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted);transition:all 0.15s;}
+  .fc-speed-btn:hover{background:#eff6ff;}
+  .fc-speed-btn.active{background:#eff6ff;border-color:var(--primary);color:var(--primary);}
+  .fc-play-btn{background:var(--primary);color:white;border:none;border-radius:6px;padding:4px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.15s;}
+  .fc-play-btn:hover{background:var(--primary-dark);}
+  .fc-play-btn.stop{background:#dc2626;}
+
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-out forwards;pointer-events:none;z-index:9999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+
+  /* タイムライン */
+  .timeline{padding-left:22px;position:relative;margin:14px 0;}
+  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,#2563eb,#7c3aed);}
+  .tl-item{position:relative;margin-bottom:18px;}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:11px;height:11px;border-radius:50%;background:white;border:2.5px solid var(--primary);}
+  .tl-year{font-size:0.75rem;font-weight:800;color:var(--primary);margin-bottom:2px;}
+  .tl-event{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+  .tl-detail{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 量子力学への道</div>
+  </div>
+  <div class="chapter-title-bar">
+    <span class="chapter-badge">第1章</span>
+    <span class="chapter-title-text">ニュートン力学の世界 ／ すべてが「決まっている」時代</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('learn')">📖 学習</button>
+  <button class="tab-btn" onclick="showTab('fill')">✏️ 穴埋め</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🔬 確認テスト</button>
+  <button class="tab-btn" onclick="showTab('flash')">🃏 フラッシュカード</button>
+</div>
+
+<main>
+
+<!-- ========== LEARN ========== -->
+<div id="tab-learn" class="tab-content active">
+
+  <!-- 1. はじめに -->
+  <div class="section-card">
+    <div class="section-header sh-blue">🌌 1. なぜここから始めるのか</div>
+    <div class="section-body">
+      <div class="text-block">
+        量子力学は突然生まれたわけではありません。「古い理論では説明できない謎」が積み重なった結果として、どうしても必要になって生まれたものです。
+      </div>
+      <div class="text-block">
+        まず「古い理論（古典力学）がいかに強力だったか」を知ることが、量子力学の革命の意味を実感する近道になります。
+      </div>
+      <div style="background:#fffbeb;border:2px solid #fcd34d;border-radius:10px;padding:14px 18px;">
+        <div style="font-weight:800;color:#92400e;font-size:0.88rem;margin-bottom:8px;">🕰️ 精密な時計のイメージ</div>
+        <div style="font-size:0.88rem;line-height:1.9;">
+          当時の科学者たちは宇宙を「<strong>精密な時計</strong>」のようなものだと考えていました。歯車の動きをすべて把握できれば何時間後の針の位置も完全に計算できる。宇宙も同じで、今の状態が完璧にわかれば<strong>過去も未来もすべて計算できる</strong>と信じていました。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ニュートン力学 -->
+  <div class="section-card">
+    <div class="section-header sh-green">📐 2. ニュートン力学の偉大な発見（17世紀）</div>
+    <div class="section-body">
+      <div class="text-block">
+        アイザック・ニュートン（1643〜1727）は、リンゴが落ちる現象と月が地球を回る現象を<strong>同じ法則</strong>で説明することに成功しました。
+      </div>
+
+      <div class="two-col">
+        <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#065f46;margin-bottom:8px;font-size:0.88rem;">📐 運動方程式</div>
+          <div class="formula" style="font-size:0.95rem;text-align:center;font-weight:800;color:#1e40af;">
+            F = ma
+          </div>
+          <div style="font-size:0.82rem;line-height:1.9;margin-top:8px;">
+            力（F）・質量（m）・加速度（a）の関係。物体がどう動くか完全に記述できる。
+          </div>
+        </div>
+        <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:14px;">
+          <div style="font-weight:800;color:#1e40af;margin-bottom:8px;font-size:0.88rem;">🌍 万有引力の法則</div>
+          <div style="font-size:0.82rem;line-height:1.9;">
+            すべての物体は互いに引き合う。月も惑星もこの一つの式で説明できた。ハレー彗星の次の出現時期まで計算で予言した。
+          </div>
+        </div>
+      </div>
+
+      <div class="green-box" style="margin-top:8px;">
+        <div class="box-label">✅ ニュートン力学のすごさ</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          地球上のボールの動きだけでなく、はるか彼方の惑星の動きまで<strong>同じ式で予測</strong>できた。<br>
+          1846年には計算だけで「ここに惑星があるはずだ」と予言 → 観測で海王星を発見！
+        </div>
+      </div>
+
+      <!-- ミニテスト -->
+      <div style="margin-top:14px;background:#fffbeb;border:2px solid #fcd34d;border-radius:10px;overflow:hidden;">
+        <div style="background:#d97706;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ ニュートン力学 クイック確認</div>
+        <div style="padding:12px 14px;background:#fffbeb;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;line-height:1.7;">ニュートンが「プリンキピア」を出版した年は？</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="q_newton_opts">
+            <button onclick="qAnswer('newton','1543','1687')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.88rem;cursor:pointer;font-family:inherit;">1543年</button>
+            <button onclick="qAnswer('newton','1687','1687')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.88rem;cursor:pointer;font-family:inherit;">1687年</button>
+            <button onclick="qAnswer('newton','1776','1687')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.88rem;cursor:pointer;font-family:inherit;">1776年</button>
+            <button onclick="qAnswer('newton','1865','1687')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.88rem;cursor:pointer;font-family:inherit;">1865年</button>
+          </div>
+          <div id="q_newton_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 電磁気学 -->
+  <div class="section-card">
+    <div class="section-header sh-teal">⚡ 3. 電磁気学の完成（19世紀）</div>
+    <div class="section-body">
+      <div class="text-block">
+        ニュートン力学に続き、マクスウェル（1831〜1879）が電気と磁気を統一した方程式を発表します。
+      </div>
+
+      <div class="important-box">
+        <div class="box-label">💡 光の正体がわかった！</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          マクスウェルの方程式から「電磁波」の速度を計算したら、なんと<strong>光の速度と一致</strong>。<br>
+          つまり<strong style="color:#dc2626;">光は電磁波の一種</strong>だと判明しました。電気・磁気・光がひとつの理論でつながった瞬間でした。
+        </div>
+      </div>
+
+      <table class="chem-table">
+        <thead>
+          <tr><th>マクスウェル方程式が統一したもの</th><th>内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>電場</strong></td><td>電荷のまわりにできる力の場</td></tr>
+          <tr><td><strong>磁場</strong></td><td>磁石や電流のまわりにできる力の場</td></tr>
+          <tr><td><strong>光（電磁波）</strong></td><td>電場と磁場の波。光もその仲間と判明</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note-block">
+        💡 電波・赤外線・紫外線・X線もすべて「電磁波」の仲間です。光は私たちの目に見える範囲の電磁波にすぎません。
+      </div>
+
+      <!-- ミニテスト -->
+      <div style="margin-top:14px;background:#f0fdfa;border:2px solid #99f6e4;border-radius:10px;overflow:hidden;">
+        <div style="background:#0d9488;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ 電磁気学 クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;line-height:1.7;">マクスウェルの電磁方程式が明らかにした「光の正体」は何？</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="q_maxwell_opts">
+            <button onclick="qAnswer('maxwell','粒子の流れ','電磁波の一種')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">粒子の流れ</button>
+            <button onclick="qAnswer('maxwell','エーテルの振動','電磁波の一種')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">エーテルの振動</button>
+            <button onclick="qAnswer('maxwell','電磁波の一種','電磁波の一種')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">電磁波の一種</button>
+            <button onclick="qAnswer('maxwell','熱放射','電磁波の一種')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">熱放射</button>
+          </div>
+          <div id="q_maxwell_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 年表 -->
+  <div class="section-card">
+    <div class="section-header sh-purple">📅 4. 古典物理学の黄金時代——年表</div>
+    <div class="section-body">
+      <div class="timeline">
+        <div class="tl-item">
+          <p class="tl-year">1687年</p>
+          <p class="tl-event">ニュートン「プリンキピア」出版</p>
+          <p class="tl-detail">運動の3法則・万有引力の法則を発表。科学史上最大の書物と呼ばれる。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1758年</p>
+          <p class="tl-event">ハレー彗星の帰還を予言通り確認</p>
+          <p class="tl-detail">ニュートン力学の計算が見事に当たった！世界中の科学者が確信を深める。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1846年</p>
+          <p class="tl-event">海王星の発見</p>
+          <p class="tl-detail">計算だけで「ここに惑星があるはずだ」と予言 → 観測で確認。古典力学の絶頂期。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1865年</p>
+          <p class="tl-event">マクスウェルの電磁方程式</p>
+          <p class="tl-detail">電気・磁気・光を統一。物理学の第2の大統一理論が完成。</p>
+        </div>
+        <div class="tl-item">
+          <p class="tl-year">1900年直前</p>
+          <p class="tl-event">「物理学はほぼ完成した」という楽観論</p>
+          <p class="tl-detail">多くの物理学者が「残っているのは細かい問題だけ」と信じていた。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ケルビン卿 -->
+  <div class="section-card">
+    <div class="section-header sh-amber">☁️ 5. 物理学者たちの「油断」——ケルビン卿の言葉</div>
+    <div class="section-body">
+      <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:10px;padding:16px 20px;color:white;margin-bottom:14px;">
+        <div style="font-size:0.78rem;opacity:0.8;margin-bottom:8px;">1900年 ケルビン卿（William Thomson）の言葉</div>
+        <div style="font-size:1.05rem;font-style:italic;font-weight:700;line-height:1.8;text-align:center;">
+          「物理学に残されている謎は、<br>澄み渡った空に浮かぶ<br><span style="color:#fbbf24;">2つの小さな雲</span>のようなものだ」
+        </div>
+      </div>
+
+      <div class="important-box">
+        <div class="box-label">⚡ その「小さな雲」が嵐になった</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          この2つの雲こそが、<strong>量子力学</strong>と<strong>相対性理論</strong>という20世紀の2大革命を引き起こすことになります。「ほぼ解けた」と思っていた物理学の基礎を、根本からひっくり返す大嵐でした。
+        </div>
+      </div>
+
+      <div class="warn-block">
+        📌 「自分はもうだいたいわかった」と思った瞬間に、実は一番大切なことを見落としている——これは物理学だけでなく、勉強全般に通じる教訓です。
+      </div>
+
+      <!-- 深掘りコラム -->
+      <div style="margin-top:14px;">
+        <button onclick="toggleDeep('kelvin')" id="kelvinDeepBtn" style="width:100%;padding:12px 16px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;border:none;border-radius:10px;font-weight:800;font-size:0.88rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;">
+          <span>🔬 深掘りコラム：「2つの小さな雲」の正体とは？</span>
+          <span id="kelvinDeepArrow" style="font-size:1.1rem;transition:transform 0.3s;">▼</span>
+        </button>
+        <div id="kelvinDeepBody" style="display:none;background:#f0f9ff;border:2px solid #bae6fd;border-radius:0 0 10px 10px;padding:18px 20px;font-size:0.88rem;line-height:2;">
+          <div style="color:#1e40af;font-weight:800;margin-bottom:14px;">ケルビン卿が言った「2つの小さな雲」とは——</div>
+
+          <!-- ====== 雲その1：黒体放射（詳細版） ====== -->
+          <div style="background:white;border:2px solid #fca5a5;border-radius:10px;overflow:hidden;margin-bottom:14px;">
+            <div style="background:#fef2f2;padding:10px 14px;font-weight:800;color:#dc2626;font-size:0.88rem;border-bottom:1px solid #fca5a5;">
+              ☁️ 雲その1：黒体放射の謎
+            </div>
+            <div style="padding:14px 16px;">
+
+              <!-- STEP1：身近な現象から -->
+              <div style="font-weight:800;color:#1e293b;margin-bottom:6px;font-size:0.85rem;">📍 まず身近な現象から考えよう</div>
+              <div style="font-size:0.85rem;line-height:1.9;margin-bottom:10px;">
+                鉄を熱すると色が変わります。<br>
+                ちょっと温めると → <strong style="color:#dc2626;">赤く</strong>光る<br>
+                もっと温めると  → <strong style="color:#d97706;">オレンジ・黄色</strong>に変わる<br>
+                さらに温めると  → <strong style="color:#6366f1;">白っぽく</strong>なる
+              </div>
+
+              <!-- 色の変化バー -->
+              <div style="margin:10px 0 14px;">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px;">温度が上がるにつれて光の色が変化する</div>
+                <div style="height:28px;border-radius:6px;background:linear-gradient(to right,#7f1d1d,#dc2626,#f97316,#fbbf24,#facc15,#e0e7ff,#ffffff);border:1px solid #e2e8f0;"></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#64748b;margin-top:3px;">
+                  <span>低温（暗赤色）</span><span>中温（オレンジ）</span><span>高温（白色）</span>
+                </div>
+              </div>
+
+              <!-- STEP2：古典理論での予測 -->
+              <div style="font-weight:800;color:#1e293b;margin-bottom:6px;font-size:0.85rem;">📍 古典理論はどう予測したか？</div>
+              <div style="font-size:0.85rem;line-height:1.9;margin-bottom:8px;">
+                19世紀の物理学者たちは「電磁気学の理論を使えば、熱した物体から出る光のエネルギー分布を計算できる」と考えました。
+              </div>
+              <div style="background:#f8fafc;border-left:3px solid #94a3b8;padding:10px 14px;border-radius:0 6px 6px 0;font-size:0.83rem;line-height:1.9;margin-bottom:10px;">
+                計算の考え方：「熱した物体の中では、あらゆる周波数の電磁波がランダムに振動している。高い周波数ほど振動の種類（モード）が多いから、エネルギーも多いはずだ」
+              </div>
+
+              <!-- STEP3：計算結果の大問題 -->
+              <div style="font-weight:800;color:#dc2626;margin-bottom:6px;font-size:0.85rem;">⚡ ところが…計算してみると大問題が！</div>
+              <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+                <div style="font-size:0.85rem;line-height:2;">
+                  古典理論の計算では、<strong>高い周波数（紫外線・X線方向）になるほどエネルギーが無限大に向かって増え続ける</strong>という結果になってしまった。<br><br>
+                  つまり「電球をつけるだけで、無限のエネルギーが放出されて宇宙が終わる」という、明らかにおかしい答えが出てしまったのです。
+                </div>
+              </div>
+
+              <!-- グラフ的な表現 -->
+              <div style="margin:10px 0 14px;">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:6px;">古典理論の予測（赤）と実際の観測結果（青）のずれ</div>
+                <div style="position:relative;height:90px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;padding:8px 12px;">
+                  <svg width="100%" height="74" viewBox="0 0 400 74" preserveAspectRatio="none">
+                    <!-- 実際の観測（青・山型） -->
+                    <path d="M0,70 Q60,70 100,20 Q140,1 180,15 Q240,40 310,65 Q360,70 400,70" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                    <!-- 古典理論（赤・右上がりで無限大） -->
+                    <path d="M0,70 Q80,68 140,50 Q200,25 240,5 Q270,-10 300,-30" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+                    <!-- 矢印と「∞」 -->
+                    <text x="285" y="18" font-size="13" fill="#dc2626" font-weight="bold">→ ∞</text>
+                  </svg>
+                  <div style="display:flex;gap:16px;font-size:0.72rem;margin-top:2px;">
+                    <span style="color:#2563eb;">── 実際の観測結果</span>
+                    <span style="color:#dc2626;">--- 古典理論の予測（おかしい！）</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP4：紫外線破局 -->
+              <div style="background:#fff7ed;border:1.5px solid #fcd34d;border-radius:8px;padding:11px 14px;margin-bottom:10px;">
+                <div style="font-weight:800;color:#92400e;font-size:0.83rem;margin-bottom:5px;">🔥「紫外線破局（Ultraviolet Catastrophe）」とは</div>
+                <div style="font-size:0.83rem;line-height:1.85;">
+                  この「高周波側のエネルギーが無限大になる」という古典理論の大失敗を、物理学者たちは「<strong>紫外線破局</strong>」と呼びました。<br>
+                  <span style="color:#92400e;font-weight:700;">「破局（Catastrophe）」という名前がつくほどの、理論の致命的な矛盾でした。</span>
+                </div>
+              </div>
+
+              <!-- STEP5：プランクの解決 -->
+              <div style="font-weight:800;color:#059669;margin-bottom:6px;font-size:0.85rem;">✅ プランクの天才的な解決（1900年）</div>
+              <div style="font-size:0.85rem;line-height:1.9;margin-bottom:8px;">
+                ドイツの物理学者プランクは、この矛盾を解決するために<strong>思い切った仮定</strong>を導入しました。
+              </div>
+              <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+                <div style="font-weight:800;color:#065f46;font-size:0.83rem;margin-bottom:6px;">💡 プランクの仮定（量子仮説）</div>
+                <div style="font-size:0.83rem;line-height:2;">
+                  「エネルギーは<strong>連続した量ではなく</strong>、小さな塊（かたまり）で出入りする」<br><br>
+                  この「エネルギーの塊」を <strong style="color:#059669;">量子（クアンタ / quantum）</strong> と呼びます。<br><br>
+                  エネルギー E = h × ν（周波数）<br>
+                  　h = プランク定数（6.626 × 10⁻³⁴ J·s）
+                </div>
+              </div>
+              <div style="font-size:0.83rem;line-height:1.9;margin-bottom:6px;">
+                この仮定を使って計算すると、<strong>実際の観測結果と完璧に一致</strong>しました。<br>
+                しかしプランク自身は「これは数学的なごまかしにすぎない」と思っていました。まさか自分が物理学の革命を起こしたとは夢にも思わなかったのです。
+              </div>
+
+              <!-- アナロジー -->
+              <div style="background:#f0fdf4;border-left:3px solid #059669;padding:9px 13px;border-radius:0 6px 6px 0;font-size:0.82rem;line-height:1.85;">
+                🪙 <strong>たとえて言うと……</strong><br>
+                お金の支払いを「1円単位でしかできない」のと同じです。<br>
+                0.5円や0.1円では払えない——エネルギーも同じで、「決まった単位（量子）の整数倍」でしか出入りできないとプランクは考えました。<br>
+                これが「量子力学」という名前の由来です。
+              </div>
+
+              <div style="margin-top:10px;text-align:center;font-size:0.82rem;font-weight:800;color:#dc2626;">
+                → これが<strong>量子力学誕生のきっかけ</strong>（第2章で詳しく学びます）
+              </div>
+            </div>
+          </div>
+
+          <!-- 雲その2：エーテル問題（コンパクト） -->
+          <div style="background:white;border:1.5px solid #93c5fd;border-radius:8px;padding:12px;margin-bottom:12px;">
+            <div style="font-weight:800;color:#1e40af;margin-bottom:6px;">☁️ 雲その2：エーテル問題</div>
+            <div style="font-size:0.82rem;line-height:1.9;">光を伝える「エーテル」という媒質があるはずなのに、実験でいくら探しても見つからない。光の速度が方向によらず一定という謎。<br>→ これが<strong>相対性理論</strong>誕生のきっかけ（アインシュタイン・1905年）</div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;border-radius:8px;padding:12px 16px;font-size:0.85rem;line-height:2;">
+            🔑 「たった2つの謎」が、20世紀の物理学をまるごと書き換えてしまいました。これが科学の面白さです。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 決定論 -->
+  <div class="section-card">
+    <div class="section-header sh-red">🎱 6. 古典力学がもたらした「決定論」の世界</div>
+    <div class="section-body">
+      <div class="text-block">
+        古典力学が成功したことで、ひとつの強力な哲学が生まれました。それが<strong>決定論（Determinism）</strong>です。
+      </div>
+
+      <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:10px;padding:14px 18px;margin:12px 0;color:white;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:10px;opacity:0.9;">🎱 ラプラスの魔（1814年）</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          フランスの数学者ラプラスは言いました。<br>
+          「<strong>今この瞬間のすべての粒子の位置と速度を知る知性</strong>があれば、宇宙の過去も未来もすべて計算できる」<br>
+          ——これを「<strong>ラプラスの魔</strong>」と言います。
+        </div>
+      </div>
+
+      <div class="key-box">
+        <div class="box-label">📌 決定論の3つの主張</div>
+        <div style="font-size:0.88rem;line-height:2.2;">
+          ① 初期状態がわかれば未来は<strong>完全に決まる</strong><br>
+          ② 「偶然」は単なる「計算不足」にすぎない<br>
+          ③ 神様もサイコロを振らない——宇宙はすべて<strong>因果律</strong>に従う
+        </div>
+      </div>
+
+      <div class="important-box" style="margin-top:8px;">
+        <div class="box-label">⚡ 量子力学はこれをひっくり返す</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          「神はサイコロを振る」——アインシュタインが激しく抵抗したこの量子力学の主張は、決定論の<strong>真逆</strong>でした。自然そのものが「確率的」であり、未来は確定できないのです。
+        </div>
+      </div>
+
+      <!-- ミニテスト -->
+      <div style="margin-top:14px;background:#f5f3ff;border:2px solid #c4b5fd;border-radius:10px;overflow:hidden;">
+        <div style="background:#7c3aed;color:white;padding:8px 14px;font-weight:800;font-size:0.82rem;">🖊️ 決定論 クイック確認</div>
+        <div style="padding:12px 14px;">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:10px;line-height:1.7;">「ラプラスの魔」が示した考え方の名前は？</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="q_laplace_opts">
+            <button onclick="qAnswer('laplace','相対主義','決定論')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">相対主義</button>
+            <button onclick="qAnswer('laplace','決定論','決定論')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">決定論</button>
+            <button onclick="qAnswer('laplace','不確定性原理','決定論')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">不確定性原理</button>
+            <button onclick="qAnswer('laplace','量子論','決定論')" style="flex:1;min-width:80px;padding:8px 4px;border:2px solid #e2e8f0;border-radius:7px;background:white;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:inherit;">量子論</button>
+          </div>
+          <div id="q_laplace_fb" style="display:none;margin-top:8px;padding:10px 12px;border-radius:6px;font-size:0.85rem;line-height:2;"></div>
+        </div>
+      </div>
+
+      <!-- ★ アインシュタイン vs ボーア 深掘りコラム -->
+      <div style="margin-top:14px;">
+        <button onclick="toggleEBModal()" id="ebBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1e3a8a,#4338ca);color:white;border:none;border-radius:10px;padding:13px 18px;font-size:0.88rem;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .2s;">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <span>🔬</span>
+            <span>アインシュタインとボーアの論争</span>
+            <span style="background:#fbbf24;color:#1e3a8a;font-size:0.72rem;font-weight:900;padding:2px 10px;border-radius:20px;">深く知る</span>
+          </span>
+          <span id="ebArrow" style="font-size:1rem;transition:transform .3s;">▼</span>
+        </button>
+
+        <div id="ebModal" style="display:none;border:2px solid #e2e8f0;border-radius:0 0 12px 12px;overflow:hidden;margin-top:0;">
+
+          <!-- モーダルヘッダー -->
+          <div style="background:linear-gradient(135deg,#1e3a8a,#4338ca);color:white;padding:14px 20px;">
+            <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">アインシュタイン vs ボーア——20世紀最大の論争</div>
+            <div style="font-size:0.75rem;opacity:.8;">1905年〜1962年・約30年にわたった物理学史上最長の対立</div>
+          </div>
+
+          <!-- サブタブ -->
+          <div style="display:flex;background:#f1f5f9;border-bottom:1px solid #e2e8f0;overflow-x:auto;">
+            <button class="eb-tab active" onclick="showEBPane('eb1',this)" style="padding:9px 14px;border:none;background:none;font-size:0.8rem;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;font-family:inherit;transition:all .2s;">対立の核心</button>
+            <button class="eb-tab" onclick="showEBPane('eb2',this)" style="padding:9px 14px;border:none;background:none;font-size:0.8rem;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;font-family:inherit;transition:all .2s;">名言録</button>
+            <button class="eb-tab" onclick="showEBPane('eb3',this)" style="padding:9px 14px;border:none;background:none;font-size:0.8rem;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;font-family:inherit;transition:all .2s;">論争の歴史</button>
+            <button class="eb-tab" onclick="showEBPane('eb4',this)" style="padding:9px 14px;border:none;background:none;font-size:0.8rem;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;font-family:inherit;transition:all .2s;">歴史の判定</button>
+          </div>
+
+          <!-- ペイン1：対立の核心 -->
+          <div id="eb1" class="eb-pane" style="display:block;padding:16px 18px;background:white;">
+            <div style="font-size:0.75rem;font-weight:800;color:#64748b;letter-spacing:.06em;margin-bottom:10px;">二人の世界観の違い</div>
+            <div class="two-col" style="margin-bottom:10px;">
+              <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:8px;padding:11px 13px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#1e40af;margin-bottom:5px;">⚡ アインシュタイン</div>
+                <div style="font-size:0.82rem;line-height:1.75;color:#1e293b;">自然は確定的。神はサイコロを振らない。「確率」は知識不足にすぎない。まだ発見されていない「隠れた変数」が結果を決めているはずだ。</div>
+              </div>
+              <div style="background:#fdf4ff;border:1.5px solid #d8b4fe;border-radius:8px;padding:11px 13px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#6b21a8;margin-bottom:5px;">🌊 ボーア</div>
+                <div style="font-size:0.82rem;line-height:1.75;color:#1e293b;">自然は本質的に確率的。観測するまで粒子に「確定した状態」は存在しない。コペンハーゲン解釈を守り抜いた。</div>
+              </div>
+            </div>
+            <div class="two-col">
+              <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:8px;padding:11px 13px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#1e40af;margin-bottom:5px;">アインシュタインの主張</div>
+                <div style="font-size:0.82rem;line-height:1.75;color:#1e293b;">量子力学は「不完全」。完全な理論はすべての現象を確定的に記述できるはず。EPRパラドックスで矛盾を突こうとした。</div>
+              </div>
+              <div style="background:#fdf4ff;border:1.5px solid #d8b4fe;border-radius:8px;padding:11px 13px;">
+                <div style="font-size:0.78rem;font-weight:800;color:#6b21a8;margin-bottom:5px;">ボーアの主張</div>
+                <div style="font-size:0.82rem;line-height:1.75;color:#1e293b;">量子力学は「完全」。確率は自然の本質。「観測」が現実を作る。コペンハーゲン解釈こそ真実だ。</div>
+              </div>
+            </div>
+            <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:11px 13px;margin-top:10px;">
+              <div style="font-size:0.78rem;font-weight:800;color:#dc2626;margin-bottom:5px;">⚡ EPRパラドックス（1935年）とは</div>
+              <div style="font-size:0.82rem;line-height:1.75;color:#1e293b;">アインシュタインが同僚と発表した量子力学批判の論文。「量子もつれ」状態の粒子が遠く離れても瞬時に影響し合うなら、相対性理論（光より速く情報は伝わらない）と矛盾する——だから量子力学は不完全だ、と主張した。</div>
+            </div>
+          </div>
+
+          <!-- ペイン2：名言録 -->
+          <div id="eb2" class="eb-pane" style="display:none;padding:16px 18px;background:white;">
+            <div style="font-size:0.75rem;font-weight:800;color:#64748b;letter-spacing:.06em;margin-bottom:10px;">二人の名言</div>
+            <div style="background:#f8fafc;border-left:3px solid #6366f1;padding:10px 13px;border-radius:0 8px 8px 0;margin-bottom:8px;">
+              <div style="font-size:0.88rem;font-style:italic;line-height:1.75;margin-bottom:3px;">「神はサイコロを振らない。（Gott würfelt nicht.）」</div>
+              <div style="font-size:0.75rem;color:#64748b;">— アインシュタイン（ボーアへの手紙, 1926年）</div>
+            </div>
+            <div style="background:#f8fafc;border-left:3px solid #a855f7;padding:10px 13px;border-radius:0 8px 8px 0;margin-bottom:8px;">
+              <div style="font-size:0.88rem;font-style:italic;line-height:1.75;margin-bottom:3px;">「アインシュタイン、神に何をすべきか指図するのはやめてください。」</div>
+              <div style="font-size:0.75rem;color:#64748b;">— ボーア（反論として）</div>
+            </div>
+            <div style="background:#f8fafc;border-left:3px solid #6366f1;padding:10px 13px;border-radius:0 8px 8px 0;margin-bottom:8px;">
+              <div style="font-size:0.88rem;font-style:italic;line-height:1.75;margin-bottom:3px;">「月は、誰かが見ていないときには存在しないのか？」</div>
+              <div style="font-size:0.75rem;color:#64748b;">— アインシュタイン（コペンハーゲン解釈への皮肉）</div>
+            </div>
+            <div style="background:#f8fafc;border-left:3px solid #a855f7;padding:10px 13px;border-radius:0 8px 8px 0;margin-bottom:8px;">
+              <div style="font-size:0.88rem;font-style:italic;line-height:1.75;margin-bottom:3px;">「アインシュタインが間違っていると証明するのは難しい。彼はとても巧妙だから。」</div>
+              <div style="font-size:0.75rem;color:#64748b;">— ボーア（晩年の回想）</div>
+            </div>
+            <div style="background:#f8fafc;border-left:3px solid #6366f1;padding:10px 13px;border-radius:0 8px 8px 0;">
+              <div style="font-size:0.85rem;font-style:italic;line-height:1.75;margin-bottom:3px;">「量子力学は印象的だ。しかし内なる声は、それは本物ではないと言う。理論は多くを教えてくれるが、『老いた神』の秘密には少しも近づかない。」</div>
+              <div style="font-size:0.75rem;color:#64748b;">— アインシュタイン（マックス・ボルンへの手紙, 1926年）</div>
+            </div>
+          </div>
+
+          <!-- ペイン3：論争の歴史 -->
+          <div id="eb3" class="eb-pane" style="display:none;padding:16px 18px;background:white;">
+            <div style="font-size:0.75rem;font-weight:800;color:#64748b;letter-spacing:.06em;margin-bottom:10px;">論争の歴史（クリックで詳細）</div>
+            <div id="debateList"></div>
+          </div>
+
+          <!-- ペイン4：歴史の判定 -->
+          <div id="eb4" class="eb-pane" style="display:none;padding:16px 18px;background:white;">
+            <div style="font-size:0.75rem;font-weight:800;color:#64748b;letter-spacing:.06em;margin-bottom:10px;">歴史はどちらに軍配を上げたか</div>
+            <div style="background:#f0fdf4;border:1.5px solid #6ee7b7;border-radius:8px;padding:11px 13px;margin-bottom:10px;">
+              <div style="font-size:0.82rem;font-weight:800;color:#065f46;margin-bottom:5px;">✅ 実験の判定：ボーアの勝利</div>
+              <div style="font-size:0.82rem;line-height:1.8;color:#1e293b;">1964年、ジョン・ベルが「ベルの定理」を発表。アインシュタインの「隠れた変数」理論と量子力学のどちらが正しいか、実験で検証できる方法を示した。<br><br>1982年、アラン・アスペらの実験で<strong>「隠れた変数」は存在しない</strong>ことが確認された。自然界は本当に確率的に振る舞う——ボーアが正しかった。</div>
+            </div>
+            <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:8px;padding:11px 13px;margin-bottom:10px;">
+              <div style="font-size:0.82rem;font-weight:800;color:#92400e;margin-bottom:5px;">🎭 歴史の皮肉</div>
+              <div style="font-size:0.82rem;line-height:1.8;color:#1e293b;">アインシュタイン自身、1905年に「光電効果」を光量子（フォトン）で説明し、<strong>量子力学の誕生に最も貢献した一人</strong>でした。量子力学を生み出した張本人が、量子力学の完成形を最後まで受け入れられなかった——これが科学史最大の皮肉です。</div>
+            </div>
+            <div style="background:linear-gradient(135deg,#1e3a8a,#4338ca);border-radius:8px;padding:11px 14px;color:white;">
+              <div style="font-size:0.82rem;font-weight:800;margin-bottom:5px;">💡 それでもアインシュタインは偉大だった</div>
+              <div style="font-size:0.82rem;line-height:1.8;opacity:.92;">アインシュタインの批判があったからこそ、ボーアたちは量子力学をより厳密に鍛え上げました。「間違った」側の人物が科学を前に進めた——批判と反論の繰り返しこそが科学の力です。</div>
+            </div>
+          </div>
+
+          <div style="padding:0 18px 14px;background:white;">
+            <button onclick="toggleEBModal()" style="width:100%;padding:8px;background:transparent;border:1.5px solid #e2e8f0;border-radius:8px;font-size:0.82rem;color:#64748b;cursor:pointer;font-family:inherit;margin-top:4px;">▲ 閉じる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. まとめ -->
+  <div class="section-card">
+    <div class="section-header sh-blue">✅ 7. 第1章のまとめ</div>
+    <div class="section-body">
+      <div class="step-flow" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;">
+          <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span>
+          <span style="font-size:0.88rem;line-height:1.8;">ニュートン力学は惑星の動きまで計算できる強力な理論だった</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;">
+          <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span>
+          <span style="font-size:0.88rem;line-height:1.8;">マクスウェルの電磁気学で「光は電磁波の一種」とわかった</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;">
+          <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span>
+          <span style="font-size:0.88rem;line-height:1.8;">19世紀末、物理学者たちは「物理学はほぼ完成した」と信じていた</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;">
+          <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span>
+          <span style="font-size:0.88rem;line-height:1.8;">しかし「2つの小さな雲」が、20世紀の大革命（量子力学・相対性理論）を予告していた</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <span style="background:#059669;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span>
+          <span style="font-size:0.88rem;line-height:1.8;">古典力学の「決定論」は、量子力学によって根本から覆されることになる</span>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:10px;padding:14px 18px;margin-top:16px;color:white;">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">💡 次章への問い</div>
+        <div style="font-size:0.88rem;line-height:2;">
+          「鉄を熱するとなぜ<strong style="color:#fbbf24;">赤くなる</strong>のか？」——この単純な現象が、古典理論では説明できないとしたら？<br>
+          それが量子力学誕生のきっかけ、<strong style="color:#fbbf24;">「黒体放射の謎」（第2章）</strong>です。
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-learn -->
+
+
+<!-- ========== FILL ========== -->
+<div id="tab-fill" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-amber">✏️ 穴埋めチャレンジ</div>
+    <div class="section-body">
+      <div class="timer-row">
+        <span class="timer-display" id="timerDisp">00:00</span>
+        <div class="challenge-bar" style="margin:0;">
+          <button class="btn btn-primary" id="btnStart" onclick="startChallenge()">▶ スタート</button>
+          <button class="btn btn-amber" id="btnHint" onclick="showHint()" style="display:none;">💡 ヒント</button>
+          <button class="btn btn-gray" id="btnReset" onclick="resetChallenge()" style="display:none;">↺ リセット</button>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 10 正解</div>
+
+      <div class="word-bank hidden" id="wordBank"></div>
+
+      <div class="fill-text" id="fillText" style="margin-top:16px;line-height:3;">
+        ニュートンは1687年に「<span class="blank" data-ans="プリンキピア">プリンキピア</span>」を出版し、
+        物体の運動を記述する「<span class="blank" data-ans="運動方程式">運動方程式</span>」（F = ma）と
+        「<span class="blank" data-ans="万有引力の法則">万有引力の法則</span>」を発表した。
+        この理論で、惑星の軌道から<span class="blank" data-ans="ハレー彗星">ハレー彗星</span>の帰還時期まで計算できた。<br><br>
+
+        マクスウェルは電気と磁気を統一し、光が「<span class="blank" data-ans="電磁波">電磁波</span>」の一種であることを証明した。
+        1846年には計算だけで「<span class="blank" data-ans="海王星">海王星</span>」を発見した。<br><br>
+
+        1900年ごろ、ケルビン卿は「物理学に残る謎は<span class="blank" data-ans="2つの小さな雲">2つの小さな雲</span>のようなものだ」と述べた。
+        その雲が引き起こした2大革命が「<span class="blank" data-ans="量子力学">量子力学</span>」と「<span class="blank" data-ans="相対性理論">相対性理論</span>」である。<br><br>
+
+        ラプラスが示した「<span class="blank" data-ans="決定論">決定論</span>」とは、初期状態がわかれば未来は完全に決まるという考え方で、
+        「偶然」は単なる「<span class="blank" data-ans="計算不足">計算不足</span>」にすぎないと主張した。
+      </div>
+
+      <div class="score-board" id="scoreBoard" style="display:none;">
+        <div class="score-item"><div class="score-num" id="scoreCorrect">0</div><div class="score-sub">正解</div></div>
+        <div class="score-item"><div class="score-num" id="scoreMiss">0</div><div class="score-sub">ミス</div></div>
+        <div class="score-item"><div class="score-num" id="scoreTime">0:00</div><div class="score-sub">タイム</div></div>
+        <div class="grade-badge grade-A" id="gradeBadge">A</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-fill -->
+
+
+<!-- ========== QUIZ ========== -->
+<div id="tab-quiz" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-blue">🔬 確認テスト（全6問）</div>
+    <div class="section-body">
+      <div id="quizContainer"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;">
+        <button class="btn btn-gray" onclick="resetQuiz()">↺ もう一度</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-quiz -->
+
+
+<!-- ========== FLASH CARD ========== -->
+<div id="tab-flash" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-purple">🃏 フラッシュカード（全8枚）</div>
+    <div class="section-body">
+      <div class="fc-speed-row">
+        <span class="fc-speed-lbl">自動めくり：</span>
+        <button class="fc-speed-btn active" id="fcBtn0" onclick="setFcSpeed(0)">手動</button>
+        <button class="fc-speed-btn" id="fcBtn1" onclick="setFcSpeed(1)">1秒</button>
+        <button class="fc-speed-btn" id="fcBtn2" onclick="setFcSpeed(2)">2秒</button>
+        <button class="fc-speed-btn" id="fcBtn3" onclick="setFcSpeed(3)">3秒</button>
+        <button class="fc-play-btn" id="fcPlayBtn" onclick="toggleFcAuto()">▶ 再生</button>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc-inner" id="fcInner" onclick="flipFc()">
+          <div class="fc-face" id="fcFront">
+            <p class="fc-tag">問い</p>
+            <p class="fc-q" id="fcQ"></p>
+            <span class="fc-hint">クリックして答えを見る</span>
+          </div>
+          <div class="fc-face fc-back-face" id="fcBack">
+            <p class="fc-tag">答え</p>
+            <p class="fc-a" id="fcA"></p>
+            <span class="fc-hint">クリックして問いに戻る</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-progress"><div class="fc-bar" id="fcBar" style="width:0%"></div></div>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" onclick="fcMove(-1)">← 前へ</button>
+        <span class="fc-counter" id="fcCounter">1 / 8</span>
+        <button class="fc-nav-btn" onclick="fcMove(1)">次へ →</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-flash -->
+
+</main>
+
+<script>
+// ===== TAB =====
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== INLINE QUIZ =====
+function qAnswer(id, chosen, correct){
+  var opts = document.querySelectorAll('#q_'+id+'_opts button');
+  var fb = document.getElementById('q_'+id+'_fb');
+  opts.forEach(function(b){b.disabled=true;b.style.pointerEvents='none';});
+  var isOk = chosen === correct;
+  opts.forEach(function(b){
+    if(b.textContent.trim()===correct){b.style.background='#dcfce7';b.style.borderColor='#059669';b.style.color='#166534';}
+    else if(b.textContent.trim()===chosen&&!isOk){b.style.background='#fef2f2';b.style.borderColor='#dc2626';b.style.color='#dc2626';}
+  });
+  fb.style.display='block';
+  fb.style.background = isOk ? '#dcfce7' : '#fef2f2';
+  fb.style.borderLeft = '4px solid ' + (isOk ? '#059669' : '#dc2626');
+  var msgs = {
+    newton:{ ok:'✅ 正解！1687年「プリンキピア」出版。科学史上最大の書物と呼ばれます。', ng:'❌ 不正解。正解は「1687年」。ニュートンのプリンキピア出版年です。'},
+    maxwell:{ ok:'✅ 正解！光は電磁波の一種。マクスウェル方程式から光速と電磁波の速度が一致することが判明しました。', ng:'❌ 不正解。正解は「電磁波の一種」。マクスウェルは光の正体を理論的に証明しました。'},
+    laplace:{ ok:'✅ 正解！決定論（Determinism）。初期状態がわかれば未来はすべて計算できるという考え方です。', ng:'❌ 不正解。正解は「決定論」。ラプラスの魔はこの考え方の象徴的な思考実験です。'}
+  };
+  fb.innerHTML = '<div style="font-weight:700;color:'+(isOk?'#065f46':'#dc2626')+';">'+(isOk?msgs[id].ok:msgs[id].ng)+'</div>';
+  if(isOk) launchConfetti(5);
+}
+
+// ===== DEEP TOGGLE =====
+function toggleDeep(id){
+  var body = document.getElementById(id+'DeepBody');
+  var arrow = document.getElementById(id+'DeepArrow');
+  var open = body.style.display==='block';
+  body.style.display = open ? 'none' : 'block';
+  arrow.style.transform = open ? '' : 'rotate(180deg)';
+}
+
+// ===== FILL BLANK =====
+var WORDS = ['プリンキピア','運動方程式','万有引力の法則','ハレー彗星','電磁波','海王星','2つの小さな雲','量子力学','相対性理論','決定論','計算不足'];
+var timerInterval=null, timerSeconds=0, timerRunning=false, totalBlanks=0, correctCount=0, missCount=0, activeBlank=null;
+
+function updateTimer(){timerSeconds++;var m=Math.floor(timerSeconds/60).toString().padStart(2,'0');var s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisp').textContent=m+':'+s;}
+
+function startChallenge(){
+  timerSeconds=0;correctCount=0;missCount=0;activeBlank=null;
+  document.getElementById('scoreBoard').style.display='none';
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnHint').style.display='';
+  document.getElementById('btnReset').style.display='';
+  var blanks=document.querySelectorAll('#fillText .blank');
+  totalBlanks=blanks.length;
+  blanks.forEach(function(b){b.classList.remove('revealed');b.classList.add('hidden');b.dataset.done='false';b.style.boxShadow='';b.style.cursor='pointer';b.onclick=function(){selectBlank(b);};});
+  var allW=WORDS.slice().sort(function(){return Math.random()-0.5;});
+  var wb=document.getElementById('wordBank');wb.innerHTML='';wb.classList.remove('hidden');
+  allW.forEach(function(w){var chip=document.createElement('span');chip.className='word-chip';chip.textContent=w;chip.onclick=function(){fillWithWord(w,chip);};wb.appendChild(chip);});
+  updateProgress();
+  if(timerInterval) clearInterval(timerInterval);
+  timerRunning=true;
+  timerInterval=setInterval(function(){if(timerRunning) updateTimer();},1000);
+}
+
+function selectBlank(b){if(b.dataset.done==='true') return;document.querySelectorAll('#fillText .blank').forEach(function(el){if(el.dataset.done!=='true') el.style.boxShadow='';});activeBlank=b;b.style.boxShadow='0 0 0 3px #2563eb';}
+
+function fillWithWord(word,chip){
+  if(!activeBlank){var bl=document.querySelectorAll('#fillText .blank');for(var i=0;i<bl.length;i++){if(bl[i].dataset.done!=='true'){activeBlank=bl[i];break;}}}
+  if(!activeBlank) return;
+  if(word===activeBlank.dataset.ans){activeBlank.textContent=word;activeBlank.classList.remove('hidden');activeBlank.classList.add('revealed');activeBlank.dataset.done='true';activeBlank.style.boxShadow='';activeBlank.onclick=null;activeBlank.style.cursor='default';correctCount++;chip.style.opacity='0.35';chip.style.pointerEvents='none';launchConfetti(3);activeBlank=null;}
+  else{missCount++;var prev=activeBlank;prev.style.boxShadow='0 0 0 3px #dc2626';setTimeout(function(){if(prev.dataset.done!=='true') prev.style.boxShadow='0 0 0 3px #2563eb';},600);}
+  updateProgress();
+  if(correctCount===totalBlanks) finishChallenge();
+}
+
+function updateProgress(){var pct=totalBlanks>0?Math.round(correctCount/totalBlanks*100):0;document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressLabel').textContent=correctCount+' / '+totalBlanks+' 正解';}
+function showHint(){timerRunning=false;document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden');b.classList.add('revealed');});}
+function resetChallenge(){clearInterval(timerInterval);timerRunning=false;timerSeconds=0;activeBlank=null;document.getElementById('timerDisp').textContent='00:00';document.getElementById('progressBar').style.width='0%';document.getElementById('progressLabel').textContent='0 / 10 正解';document.getElementById('btnStart').style.display='';document.getElementById('btnHint').style.display='none';document.getElementById('btnReset').style.display='none';document.getElementById('wordBank').classList.add('hidden');document.getElementById('scoreBoard').style.display='none';document.querySelectorAll('#fillText .blank').forEach(function(b){b.textContent=b.dataset.ans;b.classList.remove('hidden','revealed');b.style.boxShadow='';b.style.cursor='default';b.onclick=null;b.dataset.done='false';});}
+function finishChallenge(){timerRunning=false;clearInterval(timerInterval);document.getElementById('wordBank').classList.add('hidden');var m=Math.floor(timerSeconds/60);var s=timerSeconds%60;document.getElementById('scoreCorrect').textContent=correctCount;document.getElementById('scoreMiss').textContent=missCount;document.getElementById('scoreTime').textContent=m+':'+s.toString().padStart(2,'0');var acc=correctCount/Math.max(1,correctCount+missCount);var grade,gc;if(acc>=0.9&&timerSeconds<120){grade='A';gc='grade-A';launchConfetti(30);}else if(acc>=0.7){grade='B';gc='grade-B';}else{grade='C';gc='grade-C';}var gb=document.getElementById('gradeBadge');gb.textContent=grade;gb.className='grade-badge '+gc;document.getElementById('scoreBoard').style.display='flex';}
+
+// ===== QUIZ =====
+var quizData=[
+  {q:'ニュートンが「プリンキピア」を出版した年は？',opts:['1543年','1687年','1776年','1865年'],ans:1,exp:'1687年の出版です。運動の3法則・万有引力の法則を発表した科学史上最大の書物です。'},
+  {q:'ニュートン力学の運動方程式を正しく表しているものは？',opts:['E = mc²','F = ma','PV = nRT','λ = h/mv'],ans:1,exp:'F = ma が運動方程式です。力（F）・質量（m）・加速度（a）の関係を示します。'},
+  {q:'マクスウェルの電磁方程式が証明した「光の正体」は？',opts:['熱放射','粒子の流れ','電磁波の一種','エーテルの振動'],ans:2,exp:'光は電磁波の一種であることが理論的に証明されました。電気・磁気・光が一つの理論でつながりました。'},
+  {q:'1900年ごろ、ケルビン卿が「2つの小さな雲」と呼んだ謎が引き起こした2大革命は？',opts:['量子力学と進化論','量子力学と相対性理論','熱力学と電磁気学','統計力学と情報理論'],ans:1,exp:'量子力学と相対性理論です。「小さな雲」に見えた謎が20世紀物理学を根本からひっくり返しました。'},
+  {q:'「ラプラスの魔」が示した考え方の名前は？',opts:['量子論','決定論','不確定性原理','相対主義'],ans:1,exp:'決定論（Determinism）です。初期状態がわかれば未来はすべて計算できるという考え方です。'},
+  {q:'決定論における「偶然」の解釈はどれか？',opts:['自然の本質的な性質','神の意志による介入','単なる計算不足','量子ゆらぎの結果'],ans:2,exp:'決定論では「偶然」は「計算不足」にすぎないと考えます。量子力学はこれを否定し、偶然を自然の本質とします。'},
+];
+var quizState=[];
+function buildQuiz(){
+  quizState=quizData.map(function(){return{answered:false};});
+  var container=document.getElementById('quizContainer');
+  container.innerHTML=quizData.map(function(q,qi){
+    return '<div class="quiz-card" id="qc'+qi+'"><div class="quiz-q">Q'+(qi+1)+'. '+q.q+'</div><div class="quiz-opts">'+
+      q.opts.map(function(opt,oi){return '<button class="quiz-opt" onclick="answerQuiz('+qi+','+oi+')">'+opt+'</button>';}).join('')+
+      '</div><div class="quiz-feedback" id="qf'+qi+'"></div></div>';
+  }).join('');
+}
+function answerQuiz(qi,oi){
+  if(quizState[qi].answered) return;
+  quizState[qi].answered=true;
+  var q=quizData[qi];
+  var opts=document.querySelectorAll('#qc'+qi+' .quiz-opt');
+  var fb=document.getElementById('qf'+qi);
+  opts.forEach(function(o){o.disabled=true;});
+  if(oi===q.ans){opts[oi].classList.add('correct');fb.className='quiz-feedback show ok';fb.textContent='✅ 正解！ '+q.exp;launchConfetti(5);}
+  else{opts[oi].classList.add('wrong');opts[q.ans].classList.add('correct');fb.className='quiz-feedback show ng';fb.textContent='❌ 不正解。正解は「'+q.opts[q.ans]+'」。'+q.exp;}
+}
+function resetQuiz(){buildQuiz();}
+
+// ===== FLASH CARD =====
+var fcCards=[
+  {q:'ニュートン力学の運動方程式は？',a:'F = ma（力 = 質量 × 加速度）。この式で地球上から惑星まで同じように運動を記述できる。'},
+  {q:'ハレー彗星の帰還予言はいつ確認された？',a:'1758年。ニュートン力学の計算通りに現れ、古典物理学の確実性を世界に示した。'},
+  {q:'マクスウェル方程式で統一されたものは？',a:'電気・磁気・光の3つ。光が電磁波の一種であることが理論的に証明された。'},
+  {q:'ケルビン卿が「2つの小さな雲」と言ったのはいつ？',a:'1900年ごろ。この雲が量子力学と相対性理論という2大革命を引き起こすことになった。'},
+  {q:'「ラプラスの魔」とは何を指すか？',a:'宇宙のすべての粒子の位置と速度を知る知性があれば、過去も未来もすべて計算できるという思考実験。決定論の象徴。'},
+  {q:'決定論（デターミニズム）とはどんな考え方か？',a:'初期状態がわかれば未来は完全に決まる。「偶然」は計算不足にすぎない。宇宙はすべて因果律に従う。'},
+  {q:'海王星が発見されたのはいつ、どのように？',a:'1846年。計算だけで「ここに惑星があるはずだ」と予言し、観測で確認された。古典力学の絶頂期。'},
+  {q:'量子力学が決定論と正反対な理由は？',a:'量子力学では「自然そのものが確率的」であり未来は確定できない。「神はサイコロを振る」——これは決定論の真逆の世界観。'},
+];
+var fcIdx=0, fcFlipped=false, fcTimer=null, fcSpeed=0;
+
+function fcRender(){
+  var card=fcCards[fcIdx];
+  document.getElementById('fcQ').textContent=card.q;
+  document.getElementById('fcA').textContent=card.a;
+  document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');
+  document.getElementById('fcCounter').textContent=(fcIdx+1)+' / '+fcCards.length;
+  document.getElementById('fcBar').style.width=Math.round(fcIdx/(fcCards.length-1)*100)+'%';
+}
+function flipFc(){fcFlipped=!fcFlipped;document.getElementById('fcInner').className='fc-inner'+(fcFlipped?' flipped':'');}
+function fcMove(dir){stopFcAuto();fcFlipped=false;fcIdx=(fcIdx+dir+fcCards.length)%fcCards.length;fcRender();}
+function setFcSpeed(s){
+  fcSpeed=s;stopFcAuto();
+  [0,1,2,3].forEach(function(i){document.getElementById('fcBtn'+i).classList.toggle('active',i===s);});
+  fcRender();
+}
+function stopFcAuto(){if(fcTimer){clearInterval(fcTimer);fcTimer=null;}document.getElementById('fcPlayBtn').textContent='▶ 再生';document.getElementById('fcPlayBtn').classList.remove('stop');}
+function toggleFcAuto(){
+  if(fcTimer){stopFcAuto();return;}
+  if(fcSpeed===0) return;
+  document.getElementById('fcPlayBtn').textContent='■ 停止';
+  document.getElementById('fcPlayBtn').classList.add('stop');
+  fcTimer=setInterval(function(){fcFlipped=false;fcIdx=(fcIdx+1)%fcCards.length;fcRender();if(fcIdx===0){stopFcAuto();}},fcSpeed*1000);
+}
+
+// ===== CONFETTI =====
+function launchConfetti(n){var colors=['#fbbf24','#60a5fa','#34d399','#f87171','#a78bfa'];for(var i=0;i<n;i++){var el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(el);setTimeout(function(e){return function(){e.remove();};}(el),2000);}}
+
+// ===== アインシュタイン vs ボーア =====
+var ebOpen = false;
+
+function toggleEBModal(){
+  ebOpen = !ebOpen;
+  document.getElementById('ebModal').style.display = ebOpen ? 'block' : 'none';
+  document.getElementById('ebArrow').style.transform = ebOpen ? 'rotate(180deg)' : '';
+  if(ebOpen) buildDebateList();
+}
+
+function showEBPane(id, btn){
+  document.querySelectorAll('.eb-pane').forEach(function(p){ p.style.display='none'; });
+  document.querySelectorAll('.eb-tab').forEach(function(b){
+    b.style.color='#64748b';
+    b.style.borderBottom='3px solid transparent';
+    b.style.background='none';
+  });
+  document.getElementById(id).style.display = 'block';
+  btn.style.color = '#2563eb';
+  btn.style.borderBottom = '3px solid #2563eb';
+  btn.style.background = 'white';
+  if(id==='eb3') buildDebateList();
+}
+
+var debates = [
+  {yr:'1905年',title:'アインシュタイン、量子論の礎を作る',
+   e:'光電効果を「光量子（フォトン）」で説明。光は波でもあり粒子でもあると示す。量子力学誕生の最大のきっかけを作った張本人。',
+   b:'当時ボーアはまだ学生。後に「アインシュタインなしに量子論は生まれなかった」と認めた。'},
+  {yr:'1913年',title:'ボーア、原子モデルを発表',
+   e:'ニュートン力学では説明できない水素原子の構造を量子条件を使って説明することに成功。',
+   b:'電子は「特定の軌道しか取れない」というボーアの原子モデルは革命的だった。しかし「なぜそうなるか」の根拠がなかった。'},
+  {yr:'1925〜26年',title:'量子力学が完成——論争の幕が開く',
+   e:'ハイゼンベルクとシュレーディンガーが量子力学を完成。アインシュタインは「数学的には印象的だが、物理的な意味が受け入れられない」と懐疑的。',
+   b:'ボーアは「コペンハーゲン解釈」を提唱。「観測するまで粒子の状態は確定しない」という考え方を主導した。'},
+  {yr:'1927年',title:'ソルヴェー会議——最初の直接対決',
+   e:'アインシュタインは毎朝思考実験を考え「量子力学は不確定性原理に矛盾する」と挑んだ。夕食のたびにボーアへ突きつけた。',
+   b:'ボーアは毎晩徹夜でアインシュタインの思考実験を論破。翌朝「あなたの反論は間違っている」と示した。周囲の物理学者はボーア側に傾いた。'},
+  {yr:'1930年',title:'第6回ソルヴェー会議——「光子箱」論争',
+   e:'アインシュタインは「光子箱」という精巧な思考実験を考案。「不確定性原理を破ることができる」と主張し、ボーアを一時困惑させた。',
+   b:'ボーアは一晩考え抜き、なんとアインシュタイン自身の相対性理論（重力と時間の関係）を使って反論。完璧な論破だった。'},
+  {yr:'1935年',title:'EPRパラドックス——最大の攻撃',
+   e:'ポドルスキー・ローゼンと共に「EPR論文」を発表。量子もつれを使い「量子力学は不完全だ」と論じた。「隠れた変数があるはずだ」と主張。',
+   b:'ボーアは6週間後に反論論文を発表。「EPRの前提自体が間違っている」と示した。しかし議論は決着せず。'},
+  {yr:'1955年',title:'アインシュタイン、死去',
+   e:'76歳で死去。最後まで量子力学の完全性を認めず「隠れた変数」の探索を続けた。遺言のような言葉：「物理学は不完全だ。いつか真実がわかるだろう。」',
+   b:'ボーアはアインシュタインの死を深く悼み「偉大な批判者を失った」と語った。ボーア自身も7年後の1962年に死去。'},
+  {yr:'1964〜82年',title:'ベルの定理とアスペの実験——決着',
+   e:'アインシュタインの「隠れた変数」仮説は実験で否定された。量子もつれは本物であり、情報は瞬時に「つながる」。',
+   b:'コペンハーゲン解釈の核心部分が実験で支持された。「神はサイコロを振る」——ボーアが正しかった。'}
+];
+
+var openDebateIdx = null;
+var debateBuilt = false;
+
+function buildDebateList(){
+  if(debateBuilt) return;
+  debateBuilt = true;
+  var list = document.getElementById('debateList');
+  list.innerHTML = '';
+  debates.forEach(function(d, i){
+    var div = document.createElement('div');
+    div.style.cssText = 'border:1.5px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:8px;';
+    div.innerHTML =
+      '<div onclick="toggleDebate('+i+')" style="display:flex;align-items:center;justify-content:space-between;padding:9px 13px;cursor:pointer;background:#f8fafc;">'
+      + '<span style="font-size:0.75rem;font-weight:800;color:#6366f1;margin-right:8px;">'+d.yr+'</span>'
+      + '<span style="font-size:0.82rem;font-weight:700;flex:1;">'+d.title+'</span>'
+      + '<span id="darr'+i+'" style="font-size:0.75rem;color:#94a3b8;transition:transform .25s;">▼</span>'
+      + '</div>'
+      + '<div id="dbody'+i+'" style="display:none;padding:10px 13px;background:white;border-top:1px solid #f1f5f9;">'
+      + '<div style="background:#eff6ff;border-radius:6px;padding:8px 10px;margin-bottom:6px;">'
+      + '<div style="font-size:0.72rem;font-weight:800;color:#1e40af;margin-bottom:3px;">⚡ アインシュタイン</div>'
+      + '<div style="font-size:0.82rem;line-height:1.7;color:#1e293b;">'+d.e+'</div>'
+      + '</div>'
+      + '<div style="background:#fdf4ff;border-radius:6px;padding:8px 10px;">'
+      + '<div style="font-size:0.72rem;font-weight:800;color:#6b21a8;margin-bottom:3px;">🌊 ボーア</div>'
+      + '<div style="font-size:0.82rem;line-height:1.7;color:#1e293b;">'+d.b+'</div>'
+      + '</div></div>';
+    list.appendChild(div);
+  });
+}
+
+function toggleDebate(i){
+  var body = document.getElementById('dbody'+i);
+  var arr = document.getElementById('darr'+i);
+  var isOpen = body.style.display === 'block';
+  debates.forEach(function(_,j){
+    var b = document.getElementById('dbody'+j);
+    var a = document.getElementById('darr'+j);
+    if(b){ b.style.display='none'; }
+    if(a){ a.style.transform=''; }
+  });
+  if(!isOpen){
+    body.style.display = 'block';
+    arr.style.transform = 'rotate(180deg)';
+  }
+}
+
+// 初期化
+buildQuiz();
+fcRender();
+</script>
+
+</body>
+</html>

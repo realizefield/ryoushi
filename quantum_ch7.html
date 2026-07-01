@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMBA | 量子力学 Ch.7 コペンハーゲン解釈</title>
+<style>
+  :root {
+    --primary:#7c3aed; --primary-dark:#6d28d9; --primary-light:#ede9fe;
+    --accent:#0d9488; --accent-light:#ccfbf1;
+    --accent2:#f59e0b; --danger:#ef4444;
+    --bg:#faf5ff; --card:#ffffff;
+    --text:#3b0764; --muted:#64748b; --border:#ddd6fe;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#1e0a3c,#4c1d95,#7c3aed);color:white;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.2);}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:2px;color:#a78bfa;}
+  .header-sub{font-size:0.75rem;opacity:0.85;}
+  .chapter-title-bar{padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .chapter-badge{background:#a78bfa;color:#1e0a3c;font-weight:900;font-size:0.75rem;padding:3px 10px;border-radius:20px;}
+  .chapter-title-text{font-size:1.1rem;font-weight:700;color:white;}
+  .tab-bar{display:flex;background:white;border-bottom:3px solid var(--primary-light);overflow-x:auto;padding:0 16px;gap:4px;}
+  .tab-btn{padding:10px 16px;border:none;background:none;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit;margin-bottom:-3px;}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab-btn:hover{color:var(--primary);}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+  .tab-content{display:none;} .tab-content.active{display:block;}
+  .section-card{background:var(--card);border-radius:14px;box-shadow:0 2px 12px rgba(124,58,237,0.08);margin-bottom:20px;overflow:hidden;border:1px solid #ede9fe;}
+  .section-header{padding:13px 20px;font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .sh-purple{background:#ede9fe;border-left:4px solid #7c3aed;color:#3b0764;}
+  .sh-blue  {background:#e0f2fe;border-left:4px solid #0284c7;color:#0c4a6e;}
+  .sh-teal  {background:#ccfbf1;border-left:4px solid #0d9488;color:#134e4a;}
+  .sh-amber {background:#fef9c3;border-left:4px solid #ca8a04;color:#713f12;}
+  .sh-red   {background:#fee2e2;border-left:4px solid #ef4444;color:#7f1d1d;}
+  .sh-green {background:#ecfccb;border-left:4px solid #65a30d;color:#1a2e05;}
+  .sh-cosmos{background:#1e0a3c;border-left:4px solid #a78bfa;color:#a78bfa;}
+  .sh-dark  {background:#1e0a3c;border-left:4px solid #0d9488;color:#5eead4;}
+  .section-body{padding:18px 20px;}
+  .text-block{font-size:0.92rem;line-height:1.9;margin-bottom:12px;color:#3b0764;}
+  .key-box{background:#ede9fe;border:2px solid #c4b5fd;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .key-box .box-label{font-weight:800;color:#6d28d9;font-size:0.82rem;margin-bottom:6px;}
+  .important-box{background:#ccfbf1;border:2px solid #5eead4;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .important-box .box-label{font-weight:800;color:#0d9488;font-size:0.82rem;margin-bottom:6px;}
+  .amber-box{background:#fef9c3;border:2px solid #fde047;border-radius:8px;padding:14px 16px;margin:12px 0;}
+  .amber-box .box-label{font-weight:800;color:#713f12;font-size:0.82rem;margin-bottom:6px;}
+  .note-block{background:#f5f3ff;border-left:3px solid #7c3aed;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;color:#3b0764;}
+  .warn-block{background:#fefce8;border-left:3px solid #eab308;padding:8px 12px;border-radius:0 6px 6px 0;font-size:0.87rem;margin:8px 0;line-height:1.8;color:#713f12;}
+  .quote-block{background:#1e0a3c;border-radius:10px;padding:16px 20px;margin:12px 0;color:white;font-style:italic;}
+  .quote-author{font-style:normal;font-size:0.8rem;opacity:0.7;margin-top:8px;text-align:right;}
+  .btn{padding:7px 16px;border-radius:6px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.18s;font-family:inherit;}
+  .btn-primary{background:var(--primary);color:white;} .btn-primary:hover{background:var(--primary-dark);}
+  .btn-gray{background:#94a3b8;color:white;} .btn-gray:hover{background:#64748b;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr;}}
+  /* フラッシュカード */
+  .fc-speed-btn{padding:5px 12px;border-radius:20px;border:2px solid var(--border);background:white;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.15s;font-family:inherit;color:var(--primary);}
+  .fc-speed-btn.active{background:var(--primary);color:white;border-color:var(--primary);}
+  .flashcard-wrap{perspective:1000px;width:100%;max-width:480px;margin:0 auto;height:200px;cursor:pointer;}
+  .flashcard{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);}
+  .flashcard.flipped{transform:rotateY(180deg);}
+  .fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;}
+  .fc-front{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;box-shadow:0 4px 16px rgba(124,58,237,0.35);}
+  .fc-back{background:linear-gradient(135deg,#134e4a,#0d9488);color:white;transform:rotateY(180deg);box-shadow:0 4px 16px rgba(13,148,136,0.3);}
+  .fc-label{font-size:0.72rem;opacity:0.75;margin-bottom:8px;letter-spacing:1px;}
+  .fc-main{font-size:1.0rem;font-weight:800;line-height:1.6;}
+  .fc-sub{font-size:0.78rem;opacity:0.85;margin-top:8px;line-height:1.5;}
+  .fc-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;}
+  .fc-nav-btn{padding:7px 20px;border-radius:8px;border:2px solid var(--primary);background:white;color:var(--primary);font-weight:700;font-size:0.85rem;cursor:pointer;transition:all 0.15s;font-family:inherit;}
+  .fc-nav-btn:hover{background:var(--primary);color:white;}
+  .fc-nav-btn:disabled{opacity:0.35;cursor:default;}
+  .fc-progress{display:flex;gap:4px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+  .fc-dot{width:8px;height:8px;border-radius:50%;background:#ddd6fe;transition:all 0.2s;}
+  .fc-dot.done{background:var(--accent);}
+  .fc-dot.current{background:var(--primary);transform:scale(1.3);}
+  .fc-timer-bar{height:4px;background:#ddd6fe;border-radius:99px;margin-top:10px;overflow:hidden;}
+  .fc-timer-fill{height:100%;background:var(--accent);border-radius:99px;transition:width linear;}
+  /* クイズ */
+  .quiz-card{border:2px solid #ddd6fe;border-radius:10px;padding:16px;margin:12px 0;background:#faf5ff;}
+  .quiz-q{font-weight:700;font-size:0.9rem;margin-bottom:12px;line-height:1.7;color:#3b0764;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:9px 14px;border:2px solid #ddd6fe;border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all 0.15s;background:white;font-family:inherit;text-align:left;color:#3b0764;}
+  .quiz-opt:hover:not(:disabled){border-color:var(--primary);background:#ede9fe;}
+  .quiz-opt.correct{background:#ccfbf1;border-color:#0d9488;color:#134e4a;font-weight:700;}
+  .quiz-opt.wrong{background:#fee2e2;border-color:var(--danger);color:#7f1d1d;}
+  .quiz-feedback{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:0.85rem;display:none;font-weight:600;line-height:1.8;}
+  .quiz-feedback.show{display:block;}
+  .quiz-feedback.ok{background:#ccfbf1;color:#134e4a;}
+  .quiz-feedback.ng{background:#fee2e2;color:#7f1d1d;}
+  .quiz-result{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;border-radius:10px;padding:16px 20px;margin-top:16px;text-align:center;display:none;}
+  .quiz-result-score{font-size:2.2rem;font-weight:900;}
+  .quiz-result-msg{font-size:0.9rem;opacity:0.9;margin-top:4px;}
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-out forwards;pointer-events:none;z-index:9999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+  .ch-btn{padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:white;color:var(--muted);font-size:0.8rem;font-weight:700;cursor:pointer;transition:all 0.15s;font-family:inherit;}
+  .ch-btn.active{background:var(--primary);color:white;border-color:var(--primary);}
+  .ch-btn:hover{border-color:var(--primary);color:var(--primary);}
+  .ch-btn.active:hover{color:white;}
+  /* 猫アニメーション */
+  .cat-box{position:relative;width:100%;max-width:440px;margin:0 auto;}
+  .cat-state{display:none;text-align:center;padding:20px;}
+  .cat-state.show{display:block;}
+  .superposition-label{font-size:0.8rem;font-weight:700;padding:3px 12px;border-radius:20px;display:inline-block;margin:4px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">GAMBA</div>
+    <div class="header-sub">江原予備校 ／ 量子力学</div>
+  </div>
+  <div class="chapter-title-bar">
+    <span class="chapter-badge">Ch.7</span>
+    <span class="chapter-title-text">コペンハーゲン解釈 ― 観測が現実を作る？</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('learn')">📖 学習</button>
+  <button class="tab-btn" onclick="showTab('flash')">🃏 フラッシュカード</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🔭 ミニテスト</button>
+</div>
+
+<main>
+
+<!-- ========== LEARN ========== -->
+<div id="tab-learn" class="tab-content active">
+
+<!-- 0. イヌ校長 -->
+<div class="section-card">
+  <div class="section-header sh-cosmos">🌌 Ch.7 コペンハーゲン解釈</div>
+  <div class="section-body">
+    <div style="background:linear-gradient(135deg,#1e0a3c,#4c1d95);border-radius:12px;padding:18px 20px;color:white;font-size:0.92rem;line-height:2;margin-bottom:14px;">
+      <div style="font-size:1.05rem;font-weight:800;color:#a78bfa;margin-bottom:10px;">🐶 イヌ校長より</div>
+      量子力学の数式は実験と驚くほど一致します。<br>
+      でも「その数式が何を意味するか」は、実はまだ論争中なのです。<br><br>
+      <strong style="color:#a78bfa">「観測する前、電子はどこにいるのか？」</strong><br><br>
+      この問いへの最も有名な答えが<strong style="color:#5eead4">コペンハーゲン解釈</strong>です。<br>
+      ボーア・ハイゼンベルク・アインシュタインの議論を追いながら、<br>
+      「現実とは何か」という深い問いに挑みましょう。
+    </div>
+    <div class="amber-box">
+      <div class="box-label">📌 この章で学ぶこと</div>
+      <div style="font-size:0.9rem;line-height:2.2;">
+        ① なぜ「解釈」が必要なのか（量子力学の不思議）<br>
+        ② コペンハーゲン解釈の3つの核心<br>
+        ③ シュレーディンガーの猫（インタラクティブ）<br>
+        ④ アインシュタインの反論「神はサイコロを振らない」<br>
+        ⑤ ライバルの解釈たち（多世界解釈・パイロット波理論など）<br>
+        ⑥ 現在の物理学での位置づけ
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 1. なぜ解釈が必要か -->
+<div class="section-card">
+  <div class="section-header sh-purple">❓ 1. なぜ「解釈」が必要なのか</div>
+  <div class="section-body">
+    <div class="text-block">
+      量子力学を学んでいると、不思議なことに気づきます。「数式は正しい。でもそれが何を意味するのかわからない」という状況です。
+    </div>
+
+    <!-- 古典力学との比較 -->
+    <div class="two-col" style="margin-bottom:14px;">
+      <div style="background:#fef9c3;border:2px solid #fde047;border-radius:10px;padding:14px;">
+        <div style="font-weight:800;color:#713f12;font-size:0.88rem;margin-bottom:8px;">🍎 古典力学（ニュートン）の世界</div>
+        <div style="font-size:0.84rem;line-height:2;color:#78350f;">
+          ・物体は常に確定した位置を持つ<br>
+          ・観測しなくてもボールはそこにある<br>
+          ・未来は原理的に計算できる<br>
+          ・「見ていないときも月はある」
+        </div>
+      </div>
+      <div style="background:#ede9fe;border:2px solid #c4b5fd;border-radius:10px;padding:14px;">
+        <div style="font-weight:800;color:#6d28d9;font-size:0.88rem;margin-bottom:8px;">⚛️ 量子力学の世界</div>
+        <div style="font-size:0.84rem;line-height:2;color:#3b0764;">
+          ・電子は確率の波として存在<br>
+          ・観測した瞬間に位置が確定<br>
+          ・未来は確率でしか語れない<br>
+          ・「見ていないとき電子はどこ？」
+        </div>
+      </div>
+    </div>
+
+    <div class="key-box">
+      <div class="box-label">📌 波動関数とは</div>
+      <div style="font-size:0.88rem;line-height:2;">
+        量子力学では、粒子の状態を<strong>波動関数（ψ：プサイ）</strong>という数式で表します。<br>
+        波動関数の絶対値の2乗が「その場所で粒子が見つかる確率」を表しています。<br><br>
+        例）電子の波動関数：<br>
+        　右にいる確率 50%　左にいる確率 50%<br>
+        　→ 観測するまで「右にも左にもいる重ね合わせ状態」
+      </div>
+    </div>
+
+    <!-- 二重スリット実験の説明 -->
+    <div style="background:#f5f3ff;border:2px solid #c4b5fd;border-radius:10px;padding:14px;margin-top:12px;">
+      <div style="font-weight:800;color:#6d28d9;font-size:0.87rem;margin-bottom:10px;">🔬 二重スリット実験 ― 「見ること」が結果を変える</div>
+      <svg width="100%" height="120" viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg" style="max-width:420px;display:block;margin:0 auto 10px;">
+        <!-- 背景 -->
+        <rect width="420" height="120" fill="#1e0a3c" rx="8"/>
+        <!-- 電子源 -->
+        <circle cx="30" cy="60" r="16" fill="#7c3aed" opacity="0.9"/>
+        <text x="30" y="57" text-anchor="middle" font-size="8" fill="white" font-family="sans-serif" font-weight="bold">電子</text>
+        <text x="30" y="68" text-anchor="middle" font-size="7" fill="white" font-family="sans-serif">発射</text>
+        <!-- 矢印 -->
+        <line x1="48" y1="60" x2="118" y2="60" stroke="#a78bfa" stroke-width="1.5"/>
+        <polygon points="118,57 125,60 118,63" fill="#a78bfa"/>
+        <!-- 壁（二重スリット） -->
+        <rect x="130" y="15" width="8" height="35" rx="2" fill="#64748b"/>
+        <rect x="130" y="70" width="8" height="35" rx="2" fill="#64748b"/>
+        <text x="134" y="12" text-anchor="middle" font-size="7" fill="#94a3b8" font-family="sans-serif">壁</text>
+        <!-- スリット1（上） -->
+        <rect x="130" y="50" width="8" height="5" rx="0" fill="#1e0a3c"/>
+        <text x="160" y="46" text-anchor="middle" font-size="7" fill="#a78bfa" font-family="sans-serif">スリット①</text>
+        <!-- スリット2（下） -->
+        <rect x="130" y="65" width="8" height="5" rx="0" fill="#1e0a3c"/>
+        <text x="160" y="82" text-anchor="middle" font-size="7" fill="#a78bfa" font-family="sans-serif">スリット②</text>
+        <!-- 波の広がり（観測なし） -->
+        <path d="M140,52 Q200,30 280,20" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="4,2" opacity="0.7"/>
+        <path d="M140,52 Q200,52 280,60" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="4,2" opacity="0.7"/>
+        <path d="M140,68 Q200,68 280,60" fill="none" stroke="#5eead4" stroke-width="1.2" stroke-dasharray="4,2" opacity="0.7"/>
+        <path d="M140,68 Q200,90 280,100" fill="none" stroke="#5eead4" stroke-width="1.2" stroke-dasharray="4,2" opacity="0.7"/>
+        <!-- スクリーン -->
+        <rect x="285" y="10" width="5" height="100" rx="2" fill="#475569"/>
+        <!-- 干渉縞 -->
+        <rect x="293" y="16" width="8" height="6" rx="1" fill="#a78bfa" opacity="0.9"/>
+        <rect x="293" y="30" width="5" height="4" rx="1" fill="#a78bfa" opacity="0.5"/>
+        <rect x="293" y="42" width="8" height="6" rx="1" fill="#a78bfa" opacity="0.9"/>
+        <rect x="293" y="56" width="12" height="8" rx="1" fill="#a78bfa" opacity="1"/>
+        <rect x="293" y="72" width="8" height="6" rx="1" fill="#a78bfa" opacity="0.9"/>
+        <rect x="293" y="86" width="5" height="4" rx="1" fill="#a78bfa" opacity="0.5"/>
+        <rect x="293" y="98" width="8" height="6" rx="1" fill="#a78bfa" opacity="0.9"/>
+        <!-- ラベル -->
+        <text x="310" y="40" font-size="8" fill="#a78bfa" font-family="sans-serif">干渉縞</text>
+        <text x="310" y="52" font-size="7" fill="#64748b" font-family="sans-serif">（波のような</text>
+        <text x="310" y="62" font-size="7" fill="#64748b" font-family="sans-serif">　パターン）</text>
+        <text x="155" y="108" text-anchor="middle" font-size="8" fill="#64748b" font-family="sans-serif">観測しないとき：電子は波として両方のスリットを通る</text>
+      </svg>
+      <div style="font-size:0.84rem;line-height:1.9;color:#3b0764;">
+        電子を1個ずつ発射しても、スクリーンには<strong>波のような干渉縞</strong>が現れます。<br>
+        電子1個が「両方のスリットを同時に通った」かのような結果です。<br>
+        しかし<strong>「どちらのスリットを通ったか観測する</strong>と、干渉縞が消えて普通の2本の線になります。<br><br>
+        <strong style="color:#7c3aed">「観測する行為」が電子の振る舞いを変えてしまう</strong>のです。これが解釈問題の核心です。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. コペンハーゲン解釈 -->
+<div class="section-card">
+  <div class="section-header sh-dark">🏛️ 2. コペンハーゲン解釈の3つの核心</div>
+  <div class="section-body">
+    <div class="text-block">
+      1920年代、デンマークのコペンハーゲンでニールス・ボーアとヴェルナー・ハイゼンベルクが中心となって作り上げた解釈です。
+    </div>
+
+    <!-- 3つの核心 -->
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
+
+      <!-- 核心① -->
+      <div style="background:#f5f3ff;border:2px solid #7c3aed;border-radius:12px;overflow:hidden;">
+        <div style="background:#7c3aed;padding:10px 16px;color:white;display:flex;align-items:center;gap:10px;">
+          <span style="background:#a78bfa;color:#1e0a3c;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.9rem;flex-shrink:0;">①</span>
+          <span style="font-weight:800;font-size:0.9rem;">観測するまで状態は確定しない（重ね合わせ）</span>
+        </div>
+        <div style="padding:14px 16px;font-size:0.86rem;line-height:2;color:#3b0764;">
+          電子は観測される前、「ここにいる」と確定した状態にはありません。<br>
+          「ここにいる確率が何%、あそこにいる確率が何%」という<strong>確率の波（波動関数）</strong>として存在しています。<br>
+          これを<strong>量子重ね合わせ</strong>といいます。
+          <div style="background:#ede9fe;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:0.83rem;">
+            💡 コインを投げて空中にある間は「表でも裏でもある重ね合わせ状態」——コペンハーゲン解釈ではこれが電子の「観測前の状態」です。
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心② -->
+      <div style="background:#ccfbf1;border:2px solid #0d9488;border-radius:12px;overflow:hidden;">
+        <div style="background:#0d9488;padding:10px 16px;color:white;display:flex;align-items:center;gap:10px;">
+          <span style="background:#5eead4;color:#134e4a;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.9rem;flex-shrink:0;">②</span>
+          <span style="font-weight:800;font-size:0.9rem;">観測した瞬間に状態が確定する（波束の収縮）</span>
+        </div>
+        <div style="padding:14px 16px;font-size:0.86rem;line-height:2;color:#134e4a;">
+          観測した瞬間、確率の波が突然1か所に<strong>「ぎゅっと縮んで」</strong>電子の位置が確定します。<br>
+          これを<strong>波束の収縮</strong>（または「波動関数の崩壊」）といいます。<br>
+          観測の前後で電子の状態が劇的に変化するのです。
+          <div style="background:#f0fdfa;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:0.83rem;color:#0d9488;">
+            観測前：右50%＋左50%（重ね合わせ）<br>
+            観測後：右100%（確定！）← 波束が収縮した
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心③ -->
+      <div style="background:#fef9c3;border:2px solid #ca8a04;border-radius:12px;overflow:hidden;">
+        <div style="background:#ca8a04;padding:10px 16px;color:white;display:flex;align-items:center;gap:10px;">
+          <span style="background:#fde047;color:#713f12;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.9rem;flex-shrink:0;">③</span>
+          <span style="font-weight:800;font-size:0.9rem;">「観測前の状態を問うのは無意味」</span>
+        </div>
+        <div style="padding:14px 16px;font-size:0.86rem;line-height:2;color:#713f12;">
+          「観測していないときに電子はどこにいるのか？」という問いに対して、<br>
+          コペンハーゲン解釈は<strong>「そんな問いに意味はない」</strong>と答えます。<br>
+          科学は観測できるものだけを扱うべきだ、という立場です。
+          <div style="background:#fffbeb;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:0.83rem;">
+            ボーア：「観測されない現象について語ることを禁じなければならない」
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-block">
+      💡 コペンハーゲン解釈は「量子力学の哲学的解釈」として最も広く教えられていますが、「本当にそれが正しいか」という議論は今も続いています。
+    </div>
+  </div>
+</div>
+
+<!-- 3. シュレーディンガーの猫 -->
+<div class="section-card">
+  <div class="section-header sh-amber">🐱 3. シュレーディンガーの猫</div>
+  <div class="section-body">
+    <div class="text-block">
+      コペンハーゲン解釈を批判するために、物理学者エルヴィン・シュレーディンガーが1935年に考えた有名な思考実験です。
+    </div>
+
+    <!-- 実験の説明 -->
+    <div style="background:#fef9c3;border:2px solid #fde047;border-radius:10px;padding:14px;margin-bottom:14px;">
+      <div style="font-weight:800;color:#713f12;font-size:0.87rem;margin-bottom:10px;">📦 思考実験の設定</div>
+      <div style="font-size:0.86rem;line-height:2.2;color:#78350f;">
+        ① 密閉した箱の中に<strong>猫を1匹</strong>入れる<br>
+        ② 箱の中に<strong>放射性原子</strong>を1個入れる<br>
+        ③ 原子が崩壊すると<strong>毒ガスが放出される仕掛け</strong>を入れる<br>
+        ④ 1時間後に原子が崩壊している確率は<strong>50%</strong><br>
+        ⑤ 箱を<strong>閉めて1時間待つ</strong>
+      </div>
+    </div>
+
+    <!-- インタラクティブ猫 -->
+    <div style="background:#1e0a3c;border-radius:12px;padding:20px;margin-bottom:14px;text-align:center;">
+      <div style="font-weight:800;color:#a78bfa;font-size:0.9rem;margin-bottom:16px;">🎮 箱を開けてみましょう</div>
+
+      <!-- 重ね合わせ状態 -->
+      <div id="catSuperposition" style="margin-bottom:16px;">
+        <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">箱を閉めている間の猫の状態（コペンハーゲン解釈）</div>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="background:rgba(167,139,250,0.2);border:2px solid #a78bfa;border-radius:10px;padding:10px 16px;">
+            <div style="font-size:2rem;">😺</div>
+            <div style="font-size:0.78rem;color:#a78bfa;font-weight:700;margin-top:4px;">生きている 50%</div>
+          </div>
+          <div style="font-size:1.5rem;color:#64748b;display:flex;align-items:center;">＋</div>
+          <div style="background:rgba(94,234,212,0.2);border:2px dashed #5eead4;border-radius:10px;padding:10px 16px;">
+            <div style="font-size:2rem;">😵</div>
+            <div style="font-size:0.78rem;color:#5eead4;font-weight:700;margin-top:4px;">死んでいる 50%</div>
+          </div>
+        </div>
+        <div style="font-size:0.8rem;color:#64748b;">コペンハーゲン解釈では「生きている状態と死んでいる状態の重ね合わせ」</div>
+      </div>
+
+      <!-- 観測結果 -->
+      <div id="catResult" style="display:none;margin-bottom:12px;">
+        <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:8px;">箱を開けた！　観測した瞬間に状態が確定します</div>
+        <div id="catResultInner" style="font-size:3rem;margin-bottom:6px;"></div>
+        <div id="catResultText" style="font-size:0.9rem;font-weight:800;"></div>
+      </div>
+
+      <button id="openBoxBtn" onclick="openBox()"
+        style="background:linear-gradient(135deg,#7c3aed,#a78bfa);color:white;border:none;padding:12px 28px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;font-family:inherit;margin-top:4px;">
+        📦 箱を開ける
+      </button>
+      <button id="resetBoxBtn" onclick="resetBox()" style="display:none;background:#475569;color:white;border:none;padding:12px 28px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;font-family:inherit;margin-top:4px;margin-left:8px;">
+        🔄 箱を閉じてやり直す
+      </button>
+    </div>
+
+    <!-- シュレーディンガーの主張 -->
+    <div style="background:#fee2e2;border:2px solid #fca5a5;border-radius:10px;padding:14px;margin-bottom:12px;">
+      <div style="font-weight:800;color:#dc2626;font-size:0.87rem;margin-bottom:8px;">😠 シュレーディンガーが言いたかったこと</div>
+      <div style="font-size:0.85rem;line-height:1.9;color:#7f1d1d;">
+        コペンハーゲン解釈に従えば、箱を開けるまで猫は<br>
+        「生きている状態と死んでいる状態の重ね合わせ」のはずです。<br><br>
+        <strong>「そんなバカな話はない！」</strong><br><br>
+        シュレーディンガーはこの実験で「コペンハーゲン解釈を原子や電子以外の日常スケールに適用すると、おかしな結果になる」と批判したかったのです。<br>
+        これは批判のための実験であり、本当に猫を使うわけではありません。
+      </div>
+    </div>
+
+    <div class="note-block">
+      💡 この思考実験は現在でも量子力学の教科書に必ず登場します。「量子の世界と日常の世界はどこで切り替わるのか（量子・古典の境界問題）」という深い問いにつながっています。
+    </div>
+  </div>
+</div>
+
+<!-- 4. アインシュタインの反論 -->
+<div class="section-card">
+  <div class="section-header sh-red">⚡ 4. アインシュタインの反論 ― 「神はサイコロを振らない」</div>
+  <div class="section-body">
+    <div class="text-block">
+      アルベルト・アインシュタインは相対性理論の父として有名ですが、量子力学のコペンハーゲン解釈を生涯受け入れませんでした。
+    </div>
+
+    <div class="quote-block">
+      「神はサイコロを振らない。」<br>
+      <span style="font-style:normal;color:#a78bfa;font-size:0.85rem;">（Gott würfelt nicht.）</span>
+      <div class="quote-author">― アルベルト・アインシュタイン</div>
+    </div>
+
+    <div style="font-size:0.87rem;line-height:1.9;color:#3b0764;margin-bottom:14px;">
+      アインシュタインは「自然の法則が確率でしか記述できないはずがない。観測していなくても電子には確定した位置があるはずだ」と主張しました。
+    </div>
+
+    <!-- EPRパラドックス -->
+    <div style="background:#fee2e2;border:2px solid #fca5a5;border-radius:10px;padding:14px;margin-bottom:14px;">
+      <div style="font-weight:800;color:#dc2626;font-size:0.87rem;margin-bottom:8px;">🧪 EPRパラドックス（1935年）</div>
+      <div style="font-size:0.85rem;line-height:1.9;color:#7f1d1d;">
+        アインシュタイン・ポドルスキー・ローゼンの3人が発表した思考実験です。<br><br>
+        2つの粒子を「量子もつれ」の状態にして、宇宙の反対側に離します。<br>
+        片方を観測した瞬間、もう片方の状態が<strong>瞬時に確定</strong>します。<br><br>
+        アインシュタインは「これは光速より速く情報が伝わることになる。おかしい！」と主張し、<br>
+        「実は最初から状態は決まっていた（隠れた変数がある）」と考えました。<br><br>
+        しかし1960年代のベルの不等式、1980年代の実験により、<br>
+        <strong>「隠れた変数理論」は実験的に否定されました。</strong><br>
+        量子もつれは本物であり、自然界はアインシュタインが思っていたよりずっと奇妙なのです。
+      </div>
+    </div>
+
+    <!-- ボーアの反論 -->
+    <div class="quote-block">
+      「アインシュタイン、神に何をすべきか指図するのをやめなさい。」
+      <div class="quote-author">― ニールス・ボーア（アインシュタインへの返答）</div>
+    </div>
+
+    <div class="note-block" style="margin-top:12px;">
+      💡 アインシュタインとボーアの論争は「ボーア＝アインシュタイン論争」として物理学史上最も有名な議論のひとつです。2人とも相手を深く尊重しながら、死ぬまで議論し続けました。
+    </div>
+  </div>
+</div>
+
+<!-- 5. ライバルの解釈たち -->
+<div class="section-card">
+  <div class="section-header sh-teal">🌐 5. ライバルの解釈たち</div>
+  <div class="section-body">
+    <div class="text-block">
+      コペンハーゲン解釈だけが量子力学の「正しい解釈」というわけではありません。いくつかのライバルが存在します。
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+
+      <!-- コペンハーゲン -->
+      <div style="background:#ede9fe;border:2px solid #7c3aed;border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="background:#7c3aed;color:white;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:800;">最も広く使われる</span>
+          <span style="font-weight:800;color:#6d28d9;font-size:0.9rem;">🏛️ コペンハーゲン解釈</span>
+        </div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#3b0764;">
+          <strong>主張</strong>：観測で状態が確定する。観測前を問うのは無意味。<br>
+          <strong>提唱者</strong>：ボーア・ハイゼンベルク（1920年代）<br>
+          <strong>強み</strong>：計算が簡単で実用的。現在も標準的な立場。<br>
+          <strong>弱み</strong>：「観測とは何か」「観測者が必要なのか」が曖昧。
+        </div>
+      </div>
+
+      <!-- 多世界解釈 -->
+      <div style="background:#ecfccb;border:2px solid #65a30d;border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="background:#65a30d;color:white;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:800;">最も大胆</span>
+          <span style="font-weight:800;color:#15803d;font-size:0.9rem;">🌍 多世界解釈（エヴェレット解釈）</span>
+        </div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#1a2e05;">
+          <strong>主張</strong>：波束は収縮しない。観測のたびに宇宙が枝分かれし、すべての可能性が実現する。<br>
+          <strong>提唱者</strong>：ヒュー・エヴェレット（1957年）<br>
+          <strong>強み</strong>：「観測者」を特別扱いしない。波動関数が本物の実在。<br>
+          <strong>弱み</strong>：無数の並行宇宙が実在するという、壮大すぎる仮定。
+        </div>
+      </div>
+
+      <!-- パイロット波理論 -->
+      <div style="background:#e0f2fe;border:2px solid #0284c7;border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="background:#0284c7;color:white;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:800;">決定論的</span>
+          <span style="font-weight:800;color:#0369a1;font-size:0.9rem;">🌊 パイロット波理論（ド・ブロイ＝ボーム理論）</span>
+        </div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#0c4a6e;">
+          <strong>主張</strong>：電子は確定した位置を持つ。「パイロット波」が電子を案内する。<br>
+          <strong>提唱者</strong>：ド・ブロイ（1927年）、ボーム（1952年）<br>
+          <strong>強み</strong>：確率を避け、決定論的。アインシュタインの理想に近い。<br>
+          <strong>弱み</strong>：パイロット波の実体が不明。相対性理論との整合性が難しい。
+        </div>
+      </div>
+
+      <!-- QBism -->
+      <div style="background:#fef9c3;border:2px solid #ca8a04;border-radius:10px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="background:#ca8a04;color:white;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:800;">最新の潮流</span>
+          <span style="font-weight:800;color:#713f12;font-size:0.9rem;">🧠 QBism（量子ベイズ主義）</span>
+        </div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#78350f;">
+          <strong>主張</strong>：波動関数は「物理的実体」ではなく「観測者の信念の状態」を表す。<br>
+          <strong>提唱者</strong>：ケイブス・フックス・シャック（2000年代）<br>
+          <strong>強み</strong>：「観測問題」を完全に解消できる。<br>
+          <strong>弱み</strong>：物理学が「主観的なもの」になってしまうという批判。
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-block">
+      ⚠️ どの解釈も<strong>同じ実験結果を予測します</strong>。実験だけでは解釈を区別できません。これが「どれが正しいか」の決着がつかない理由です。
+    </div>
+  </div>
+</div>
+
+<!-- 6. 現代の位置づけ -->
+<div class="section-card">
+  <div class="section-header sh-green">🔬 6. 現代の物理学での位置づけ</div>
+  <div class="section-body">
+    <div class="text-block">
+      コペンハーゲン解釈は現在も物理学者の間で「実用的な標準」として使われています。しかし「解釈問題」への関心はむしろ高まっています。
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <div style="background:#ecfccb;border-radius:8px;padding:12px 14px;border:1px solid #a3e635;">
+        <div style="font-weight:800;color:#15803d;font-size:0.87rem;margin-bottom:4px;">✅ コペンハーゲン解釈が「使われ続ける」理由</div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#1a2e05;">計算が実用的でシンプル。「答えを出す」には最も便利な立場だからです。物理学者の多くは「どう計算するかはわかる。でも何を意味するかは気にしない」というシャットアップ・アンド・カリキュレート（黙って計算しろ）という態度をとります。</div>
+      </div>
+      <div style="background:#e0f2fe;border-radius:8px;padding:12px 14px;border:1px solid #7dd3fc;">
+        <div style="font-weight:800;color:#0369a1;font-size:0.87rem;margin-bottom:4px;">🔬 量子コンピューターが注目を集める理由</div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#0c4a6e;">量子コンピューターは「重ね合わせ」と「量子もつれ」を実際に利用します。「解釈」が工学的に重要になってきており、解釈問題への関心が実用的な研究と結びついています。</div>
+      </div>
+      <div style="background:#ede9fe;border-radius:8px;padding:12px 14px;border:1px solid #c4b5fd;">
+        <div style="font-weight:800;color:#6d28d9;font-size:0.87rem;margin-bottom:4px;">🌌 「量子と古典の境界」はまだわかっていない</div>
+        <div style="font-size:0.84rem;line-height:1.9;color:#3b0764;">電子は量子的に振る舞いますが、私たちの日常の物体は古典的に振る舞います。この「境界」がどこにあるのか（量子デコヒーレンス問題）は現代物理学の最前線の研究テーマです。</div>
+      </div>
+    </div>
+
+    <div class="key-box">
+      <div class="box-label">📌 まとめ ― コペンハーゲン解釈の本質</div>
+      <div style="font-size:0.88rem;line-height:2.2;">
+        量子力学は<strong>「どう計算するか」は完璧にわかっている</strong>理論です。<br>
+        しかし<strong>「それが何を意味するか」</strong>はまだ決着していません。<br><br>
+        コペンハーゲン解釈は「観測が現実を決める」という立場をとります。<br>
+        これは単なる物理学の問題を超えて、<strong>「現実とは何か」</strong>という哲学の問いです。<br>
+        100年後も人類はこの問いと格闘しているかもしれません。
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-learn -->
+
+<!-- ========== FLASH ========== -->
+<div id="tab-flash" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-cosmos">🃏 フラッシュカード ― 重要ポイントを確認</div>
+    <div class="section-body">
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:8px;">⏱ 自動反転のスピード</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="fc-speed-btn active" onclick="setSpeed(0)" id="spd0">手動</button>
+          <button class="fc-speed-btn" onclick="setSpeed(1)" id="spd1">1秒</button>
+          <button class="fc-speed-btn" onclick="setSpeed(2)" id="spd2">2秒</button>
+          <button class="fc-speed-btn" onclick="setSpeed(3)" id="spd3">3秒</button>
+        </div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;text-align:center;">カードをタップ／クリックで手動反転できます</div>
+      <div class="flashcard-wrap" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+          <div class="fc-face fc-front">
+            <div class="fc-label">❓ おぼえよう</div>
+            <div class="fc-main" id="fc-front-text"></div>
+            <div class="fc-sub" id="fc-front-sub"></div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-label">✅ 答え</div>
+            <div class="fc-main" id="fc-back-text"></div>
+            <div class="fc-sub" id="fc-back-sub"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-timer-bar"><div class="fc-timer-fill" id="fc-timer-fill" style="width:100%"></div></div>
+      <div class="fc-progress" id="fc-progress"></div>
+      <div class="fc-nav" style="margin-top:14px;">
+        <button class="fc-nav-btn" id="fc-prev" onclick="fcMove(-1)">◀ 前へ</button>
+        <span style="font-size:0.85rem;font-weight:700;color:var(--muted);" id="fc-counter">1 / 14</span>
+        <button class="fc-nav-btn" id="fc-next" onclick="fcMove(1)">次へ ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== QUIZ ========== -->
+<div id="tab-quiz" class="tab-content">
+  <div class="section-card">
+    <div class="section-header sh-blue">🔭 ミニテスト ― 単元別4択</div>
+    <div class="section-body">
+      <div style="margin-bottom:16px;">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:8px;">📚 単元を選んでください</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="chapterBtns">
+          <button class="ch-btn active" onclick="selectChapter(0)">📜 全問チャレンジ</button>
+          <button class="ch-btn" onclick="selectChapter(1)">1. 解釈の必要性</button>
+          <button class="ch-btn" onclick="selectChapter(2)">2. コペンハーゲン解釈</button>
+          <button class="ch-btn" onclick="selectChapter(3)">3. シュレーディンガーの猫</button>
+          <button class="ch-btn" onclick="selectChapter(4)">4. アインシュタインの反論</button>
+          <button class="ch-btn" onclick="selectChapter(5)">5. ライバルの解釈</button>
+          <button class="ch-btn" onclick="selectChapter(6)">6. 現代の位置づけ</button>
+        </div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;" id="quizInfo">全24問に挑戦しましょう。</div>
+      <div id="quizContainer"></div>
+      <div class="quiz-result" id="quizResult">
+        <div style="font-size:0.85rem;opacity:0.8;margin-bottom:4px;">最終スコア</div>
+        <div class="quiz-result-score" id="quizScore"></div>
+        <div class="quiz-result-msg" id="quizMsg"></div>
+        <button class="btn btn-primary" onclick="resetQuiz()" style="margin-top:12px;">もう一度 ↺</button>
+      </div>
+      <div style="margin-top:14px;text-align:right;">
+        <button class="btn btn-gray" onclick="resetQuiz()">↺ リセット</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===== TAB =====
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  var btns=document.querySelectorAll('.tab-btn');
+  var map={learn:0,flash:1,quiz:2};
+  btns[map[id]].classList.add('active');
+  if(id==='flash') initFlash();
+  if(id==='quiz'){currentChapter=0;buildQuiz();}
+}
+
+// ===== 猫インタラクティブ =====
+function openBox(){
+  var alive = Math.random() < 0.5;
+  document.getElementById('catSuperposition').style.opacity='0.3';
+  document.getElementById('catResult').style.display='block';
+  document.getElementById('catResultInner').textContent = alive ? '😺' : '😵';
+  document.getElementById('catResultText').textContent = alive
+    ? '猫は生きていました！（波束が収縮して「生きている」状態に確定）'
+    : '猫は死んでいました…（波束が収縮して「死んでいる」状態に確定）';
+  document.getElementById('catResultText').style.color = alive ? '#5eead4' : '#fca5a5';
+  document.getElementById('openBoxBtn').style.display='none';
+  document.getElementById('resetBoxBtn').style.display='inline-block';
+}
+function resetBox(){
+  document.getElementById('catSuperposition').style.opacity='1';
+  document.getElementById('catResult').style.display='none';
+  document.getElementById('openBoxBtn').style.display='inline-block';
+  document.getElementById('resetBoxBtn').style.display='none';
+}
+
+// ===== CONFETTI =====
+function launchConfetti(n){
+  var colors=['#a78bfa','#5eead4','#fbbf24','#f87171','#86efac'];
+  for(var i=0;i<n;i++){
+    var el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';
+    document.body.appendChild(el);
+    setTimeout((function(e){return function(){e.remove();};}(el)),2000);
+  }
+}
+
+// ===== FLASHCARD =====
+var fcCards=[
+  {front:'コペンハーゲン解釈とは何ですか？',fsub:'',back:'量子力学の「意味」についての最も広く使われる解釈',bsub:'ボーアとハイゼンベルクが1920年代に作りました'},
+  {front:'「波動関数（ψ）」とは何を表しますか？',fsub:'プサイと読みます',back:'粒子が各場所に存在する確率の分布を表す数式',bsub:'観測すると波動関数が収縮して位置が確定します'},
+  {front:'コペンハーゲン解釈の核心①は？',fsub:'観測前の状態について',back:'観測するまで状態は確定しない（重ね合わせ）',bsub:'電子は「ここにいる確率何%」という確率の波として存在します'},
+  {front:'「波束の収縮」とは何ですか？',fsub:'',back:'観測した瞬間に確率の波が1か所に縮んで状態が確定すること',bsub:'コペンハーゲン解釈の核心②です'},
+  {front:'コペンハーゲン解釈の核心③は？',fsub:'観測前を問うことについて',back:'「観測前の状態を問うのは無意味」',bsub:'科学は観測できるものだけを扱うべきだという立場です'},
+  {front:'シュレーディンガーの猫の実験の目的は？',fsub:'1935年の思考実験',back:'コペンハーゲン解釈を日常スケールに適用すると矛盾が起きることを示すため（批判のための実験）',bsub:'シュレーディンガー自身がコペンハーゲン解釈に反対していました'},
+  {front:'「神はサイコロを振らない」と言ったのは誰？',fsub:'',back:'アルベルト・アインシュタイン',bsub:'量子力学が確率でしか記述できないことに反対した言葉です'},
+  {front:'EPRパラドックスとは何ですか？',fsub:'1935年',back:'量子もつれを使ってコペンハーゲン解釈に反論した思考実験',bsub:'アインシュタイン・ポドルスキー・ローゼンが発表しました'},
+  {front:'ベルの不等式の実験でわかったことは？',fsub:'',back:'アインシュタインが主張した「隠れた変数理論」が実験的に否定された',bsub:'量子もつれは本物で、自然界は古典的な直感では説明できません'},
+  {front:'「多世界解釈」の主な主張は？',fsub:'エヴェレット解釈とも呼ばれます',back:'観測のたびに宇宙が枝分かれし、すべての可能性が実現する',bsub:'1957年にヒュー・エヴェレットが提唱しました'},
+  {front:'「パイロット波理論」の主な主張は？',fsub:'ド・ブロイ＝ボーム理論',back:'電子は確定した位置を持ち、「波」が電子を案内する',bsub:'決定論的な立場で、アインシュタインの理想に近い解釈です'},
+  {front:'「シャットアップ・アンド・カリキュレート」とは？',fsub:'現代の多くの物理学者の態度',back:'「意味を問うより黙って計算しろ」という実用的な立場',bsub:'解釈問題を棚上げして計算に集中する現代物理学の主流の態度です'},
+  {front:'「量子もつれ」とは何ですか？',fsub:'',back:'2つの粒子の状態が瞬時に相関する量子的な現象',bsub:'片方を観測した瞬間、もう片方の状態が確定します'},
+  {front:'「二重スリット実験」が示すことは？',fsub:'',back:'観測する行為が電子の振る舞いを変える',bsub:'観測しないと干渉縞、観測すると2本の線が現れます'},
+];
+
+var fcIndex=0,fcFlipped=false,fcSpeed=0,fcAutoTimer=null;
+function initFlash(){fcIndex=0;fcFlipped=false;renderCard();buildDots();}
+function renderCard(){
+  var c=fcCards[fcIndex];
+  document.getElementById('fc-front-text').textContent=c.front;
+  document.getElementById('fc-front-sub').textContent=c.fsub;
+  document.getElementById('fc-back-text').textContent=c.back;
+  document.getElementById('fc-back-sub').textContent=c.bsub;
+  document.getElementById('fc-counter').textContent=(fcIndex+1)+' / '+fcCards.length;
+  document.getElementById('fc-prev').disabled=(fcIndex===0);
+  document.getElementById('fc-next').disabled=(fcIndex===fcCards.length-1);
+  fcFlipped=false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  updateDots();clearAuto();
+  if(fcSpeed>0){startTimerBar(fcSpeed*1000);fcAutoTimer=setTimeout(function(){flipCard();},fcSpeed*1000);}
+  else{document.getElementById('fc-timer-fill').style.transition='none';document.getElementById('fc-timer-fill').style.width='100%';}
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);clearAuto();}
+function fcMove(dir){clearAuto();fcIndex=Math.max(0,Math.min(fcCards.length-1,fcIndex+dir));renderCard();}
+function setSpeed(s){
+  fcSpeed=s;
+  document.querySelectorAll('.fc-speed-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('spd'+s).classList.add('active');
+  clearAuto();fcFlipped=false;document.getElementById('flashcard').classList.remove('flipped');
+  if(fcSpeed>0){startTimerBar(fcSpeed*1000);fcAutoTimer=setTimeout(function(){flipCard();},fcSpeed*1000);}
+  else{document.getElementById('fc-timer-fill').style.transition='none';document.getElementById('fc-timer-fill').style.width='100%';}
+}
+function startTimerBar(ms){
+  var f=document.getElementById('fc-timer-fill');
+  f.style.transition='none';f.style.width='100%';
+  setTimeout(function(){f.style.transition='width '+(ms/1000)+'s linear';f.style.width='0%';},30);
+}
+function clearAuto(){if(fcAutoTimer){clearTimeout(fcAutoTimer);fcAutoTimer=null;}}
+function buildDots(){
+  var p=document.getElementById('fc-progress');p.innerHTML='';
+  fcCards.forEach(function(_,i){var d=document.createElement('div');d.className='fc-dot';p.appendChild(d);});
+  updateDots();
+}
+function updateDots(){
+  document.querySelectorAll('.fc-dot').forEach(function(d,i){
+    d.className='fc-dot';
+    if(i<fcIndex)d.classList.add('done');
+    else if(i===fcIndex)d.classList.add('current');
+  });
+}
+
+// ===== QUIZ DATA（6章×4問 = 24問）=====
+var allQuizData=[
+  // 章1：解釈の必要性
+  {ch:1,q:'量子力学に「解釈」が必要な理由として最も適切なのはどれですか？',
+   opts:['数式が複雑すぎて計算できないから','数式は正しいが、それが何を意味するかわからないから','実験結果と数式が一致しないから','量子力学は未完成の理論だから'],
+   ans:1,exp:'量子力学の数式は実験と驚くほど一致します。しかし「数式が正しい」ことと「それが何を意味するか」は別問題です。観測前に電子はどこにいるのかという問いへの答えが「解釈」です。'},
+  {ch:1,q:'「波動関数」について正しい説明はどれですか？',
+   opts:['電子が波のように振動していることを表す','粒子が各場所に存在する確率の分布を表す数式','電子の具体的な位置を正確に示す方程式','原子核が波を放出することを表す'],
+   ans:1,exp:'波動関数（ψ）は粒子が各場所に存在する確率の分布を表します。波動関数の絶対値の2乗がその場所で粒子が見つかる確率です。'},
+  {ch:1,q:'二重スリット実験で「どちらのスリットを通ったか観測する」と何が起きますか？',
+   opts:['干渉縞がより鮮明になる','干渉縞が消えて2本の線になる','電子が止まってしまう','スリットが壊れる'],
+   ans:1,exp:'観測しないときは干渉縞（波のパターン）が現れますが、どちらのスリットを通ったか観測すると干渉縞が消えて2本の普通の線になります。「観測する行為が電子の振る舞いを変える」のです。'},
+  {ch:1,q:'古典力学（ニュートン）と量子力学の最大の違いはどれですか？',
+   opts:['古典力学は電子を扱えないが量子力学は扱える','古典力学は確定した位置を仮定するが、量子力学は確率でしか記述できない','古典力学は観測が必要だが量子力学は不要','古典力学は波動方程式を使うが量子力学は微分方程式を使う'],
+   ans:1,exp:'古典力学では物体は常に確定した位置を持ちます。量子力学では観測するまで状態が確定せず、確率でしか記述できません。これが「解釈問題」の出発点です。'},
+
+  // 章2：コペンハーゲン解釈
+  {ch:2,q:'コペンハーゲン解釈を主に作ったのは誰ですか？',
+   opts:['アインシュタインとシュレーディンガー','ボーアとハイゼンベルク','エヴェレットとボーム','プランクとディラック'],
+   ans:1,exp:'コペンハーゲン解釈は1920年代にデンマークのコペンハーゲンで、ニールス・ボーアとヴェルナー・ハイゼンベルクを中心に作られました。'},
+  {ch:2,q:'コペンハーゲン解釈において「観測前の状態を問うことについて」正しいのはどれですか？',
+   opts:['観測前にも電子は確定した位置を持つ','観測前の状態を問うのは意味がない','観測前の状態は測定すればわかる','観測前の状態は神だけが知っている'],
+   ans:1,exp:'コペンハーゲン解釈では「観測前の状態を問うのは無意味」という立場です。科学は観測できるものだけを扱うべきだ、というボーアの哲学に基づいています。'},
+  {ch:2,q:'「波束の収縮」とはどういう現象ですか？',
+   opts:['電子が小さくなること','観測した瞬間に確率の波が縮んで状態が確定すること','波動関数が時間とともに広がること','複数の電子が1か所に集まること'],
+   ans:1,exp:'波束の収縮（波動関数の崩壊）とは、観測した瞬間に確率の波が1か所に「ぎゅっと縮んで」粒子の状態が確定する現象です。コペンハーゲン解釈の核心のひとつです。'},
+  {ch:2,q:'「量子重ね合わせ」を正しく説明しているのはどれですか？',
+   opts:['2つの電子が同じ場所にいること','粒子が観測されるまで複数の状態が同時に存在すること','電子が波と粒子に分裂すること','原子が複数の軌道を同時に回ること'],
+   ans:1,exp:'量子重ね合わせとは、粒子が観測されるまで複数の状態が同時に存在することです。電子が「右にいる50%＋左にいる50%」の重ね合わせ状態にあるとき、観測すると一方の状態に確定します。'},
+
+  // 章3：シュレーディンガーの猫
+  {ch:3,q:'シュレーディンガーの猫の実験を考案した目的は何ですか？',
+   opts:['猫が量子的に振る舞うことを証明するため','コペンハーゲン解釈を日常スケールに適用すると矛盾が起きることを示すため','量子力学の正しさを証明するため','放射性崩壊の確率を計算するため'],
+   ans:1,exp:'シュレーディンガーはコペンハーゲン解釈に反対していました。この思考実験は「コペンハーゲン解釈を日常スケールに適用すると猫が生死の重ね合わせになるというおかしな結果になる」と批判するために考えました。'},
+  {ch:3,q:'シュレーディンガーの猫の実験で、箱を開ける前の猫の状態をコペンハーゲン解釈で説明すると？',
+   opts:['確実に生きている','確実に死んでいる','生きている状態と死んでいる状態の重ね合わせ','どちらかわからないが確定した状態にある'],
+   ans:2,exp:'コペンハーゲン解釈では、放射性原子が崩壊したかどうかが「重ね合わせ状態」にあります。それに連動している猫も「生きている状態と死んでいる状態の重ね合わせ」になります。これがシュレーディンガーが「おかしい」と批判した点です。'},
+  {ch:3,q:'「量子と古典の境界問題」とは何ですか？',
+   opts:['量子力学と特殊相対性理論の矛盾','電子は量子的に振る舞うのに日常の物体は古典的に振る舞う、その境界がどこにあるかという問題','量子コンピューターと古典コンピューターの性能差','原子核と電子の間にある電磁力の境界'],
+   ans:1,exp:'電子や光子は量子的に振る舞いますが、私たちの日常の物体は古典的に振る舞います。この「境界」がどこにあるのかを「量子デコヒーレンス問題」といい、現代物理学の最前線のテーマです。'},
+  {ch:3,q:'シュレーディンガーの猫の実験が示す核心的な問いはどれですか？',
+   opts:['猫は量子力学の法則に従うか','量子の世界と日常の世界はどこで切り替わるのか','放射性崩壊の確率はどう計算するか','観測者がいなくても宇宙は存在するか'],
+   ans:1,exp:'シュレーディンガーの猫が示す核心的な問いは「量子の世界（重ね合わせが起きる）と日常の世界（確定した状態になる）はどこで切り替わるのか」という「量子・古典の境界問題」です。'},
+
+  // 章4：アインシュタインの反論
+  {ch:4,q:'「神はサイコロを振らない」という言葉でアインシュタインが主張したことは何ですか？',
+   opts:['神の存在は科学で証明できない','自然の法則は確率ではなく確定的なものであるべきだ','量子力学は完全に誤っている','観測者が存在しないと宇宙は存在しない'],
+   ans:1,exp:'アインシュタインは「自然の法則が確率でしか記述できないはずがない。観測していなくても電子には確定した位置があるはずだ」と主張しました。量子力学の確率的な性質を受け入れなかったのです。'},
+  {ch:4,q:'EPRパラドックスでアインシュタインが主張しようとしたことは？',
+   opts:['量子もつれは存在しない','量子力学は不完全であり、隠れた変数があるはずだ','光速を超えた情報伝達が可能だ','ボーアの解釈は数学的に誤っている'],
+   ans:1,exp:'EPRパラドックスでアインシュタインは「量子もつれによる瞬時の状態確定は光速超えになる」と主張し、「実は最初から状態は決まっていた（隠れた変数がある）」という解釈を支持しました。'},
+  {ch:4,q:'ベルの不等式の実験的検証が示したことは何ですか？',
+   opts:['コペンハーゲン解釈が完全に正しいと証明された','アインシュタインの隠れた変数理論が実験的に否定された','量子もつれは実在しないことが確かめられた','光速を超えた信号伝達が確認された'],
+   ans:1,exp:'1960年代にジョン・ベルが理論的な不等式を提唱し、1980年代の実験でアインシュタインが主張した「隠れた変数理論」が実験的に否定されました。量子もつれは本物であることが確かめられました。'},
+  {ch:4,q:'アインシュタインとボーアの論争の結果として正しいのはどれですか？',
+   opts:['アインシュタインが最終的に量子力学を受け入れた','ボーアが相対性理論を否定した','2人は死ぬまで議論し続け、どちらも相手の立場を認めなかった','1940年代に実験で決着がついた'],
+   ans:2,exp:'アインシュタインとボーアの論争（ボーア＝アインシュタイン論争）は物理学史上最も有名な議論です。2人とも互いを深く尊重しながら、アインシュタインが亡くなる1955年まで議論し続けました。'},
+
+  // 章5：ライバルの解釈
+  {ch:5,q:'「多世界解釈（エヴェレット解釈）」の主な主張はどれですか？',
+   opts:['観測で波動関数が収縮する','観測のたびに宇宙が枝分かれしてすべての可能性が実現する','電子は確定した位置を持つ','波動関数は観測者の知識を表す'],
+   ans:1,exp:'多世界解釈では波束の収縮が起きないと考えます。観測のたびに宇宙が分岐し、すべての可能性が並行宇宙で実現するという大胆な解釈です。1957年にヒュー・エヴェレットが提唱しました。'},
+  {ch:5,q:'「パイロット波理論」の特徴として正しいのはどれですか？',
+   opts:['観測者が現実を作り出す','確率は本質的なもので避けられない','電子は確定した位置を持ち、波が電子を案内する','宇宙は無数に枝分かれしている'],
+   ans:2,exp:'パイロット波理論（ド・ブロイ＝ボーム理論）では、電子は常に確定した位置を持ちます。「パイロット波」という波が電子の動きを案内するという決定論的な解釈で、アインシュタインの理想に近い立場です。'},
+  {ch:5,q:'複数の量子力学の解釈について正しいのはどれですか？',
+   opts:['実験によって正しい解釈が決定できる','すべての解釈は同じ実験結果を予測するため、実験だけでは区別できない','コペンハーゲン解釈だけが数学的に正しい','多世界解釈は実験的に否定されている'],
+   ans:1,exp:'コペンハーゲン解釈・多世界解釈・パイロット波理論などはすべて同じ実験結果を予測します。そのため実験だけではどの解釈が正しいか決められません。これが解釈問題の決着がつかない理由です。'},
+  {ch:5,q:'「QBism（量子ベイズ主義）」の主な主張はどれですか？',
+   opts:['量子力学は確率論的な理論ではない','波動関数は観測者の信念の状態を表すもので物理的実体ではない','観測のたびに宇宙が分岐する','電子は常に確定した位置を持つ'],
+   ans:1,exp:'QBismでは波動関数は「物理的な実体」ではなく「観測者が持つ信念の状態（主観的な確率）」を表すと考えます。「観測問題」を完全に解消できますが、物理学が主観的なものになるという批判があります。'},
+
+  // 章6：現代の位置づけ
+  {ch:6,q:'現代の多くの物理学者が「シャットアップ・アンド・カリキュレート」という態度をとる理由は？',
+   opts:['量子力学の解釈問題が完全に解決したから','解釈の哲学的議論よりも計算して結果を出すことが実用的だから','コペンハーゲン解釈が正しいと証明されたから','解釈を考えると計算が難しくなるから'],
+   ans:1,exp:'「シャットアップ・アンド・カリキュレート（黙って計算しろ）」という態度は、解釈の哲学的な議論を棚上げして計算と実験に集中するというものです。量子力学が「どう計算するか」は完璧にわかっているため、実用上はこれで十分です。'},
+  {ch:6,q:'量子コンピューターが「解釈問題」と関係している理由はどれですか？',
+   opts:['量子コンピューターはコペンハーゲン解釈でしか動かないから','量子コンピューターが重ね合わせと量子もつれを実際に利用するため、解釈が工学的に重要になったから','量子コンピューターが解釈問題を解決したから','量子コンピューターは多世界解釈を前提として設計されているから'],
+   ans:1,exp:'量子コンピューターは「重ね合わせ」と「量子もつれ」を実際に計算に利用します。これらの現象の「意味」（解釈）が工学的な設計にも関わるようになり、解釈問題が実用的な研究と結びついています。'},
+  {ch:6,q:'「量子デコヒーレンス」とは何ですか？',
+   opts:['量子コンピューターが壊れること','量子系が環境と相互作用することで量子的性質が失われ古典的に振る舞うようになる現象','電子が光子に変わる現象','波動関数が無限に広がること'],
+   ans:1,exp:'量子デコヒーレンスとは、量子系が周囲の環境と相互作用することで量子的な重ね合わせが失われ、古典的に振る舞うようになる現象です。「量子と古典の境界問題」の現代的な解釈として研究されています。'},
+  {ch:6,q:'コペンハーゲン解釈について現在も解決されていない問いはどれですか？',
+   opts:['量子力学の数式が実験と一致するかどうか','「観測とは何か」「どの大きさ以上が観測者になるのか」という問い','コペンハーゲン解釈を誰が作ったか','波動関数の計算方法'],
+   ans:1,exp:'コペンハーゲン解釈の最大の弱点は「観測とは何か」が曖昧なことです。電子を「観測」するには何が必要か、意識のある観測者が必要か、どの大きさ以上で古典的になるのか、という問いは今も未解決です。'},
+];
+
+// ===== QUIZ ENGINE =====
+var currentChapter=0, activeQuizData=[], quizAnswered=[], quizCorrect=0;
+var chapterInfo=[
+  {label:'全問チャレンジ（24問）'},
+  {label:'1. 解釈の必要性（4問）'},
+  {label:'2. コペンハーゲン解釈（4問）'},
+  {label:'3. シュレーディンガーの猫（4問）'},
+  {label:'4. アインシュタインの反論（4問）'},
+  {label:'5. ライバルの解釈（4問）'},
+  {label:'6. 現代の位置づけ（4問）'},
+];
+function selectChapter(ch){
+  currentChapter=ch;
+  document.querySelectorAll('.ch-btn').forEach(function(b,i){b.classList.toggle('active',i===ch);});
+  buildQuiz();
+}
+function buildQuiz(){
+  activeQuizData=currentChapter===0?allQuizData.slice():allQuizData.filter(function(q){return q.ch===currentChapter;});
+  quizAnswered=activeQuizData.map(function(){return false;});
+  quizCorrect=0;
+  document.getElementById('quizResult').style.display='none';
+  document.getElementById('quizInfo').textContent=chapterInfo[currentChapter].label+'　― 各問に解説がつきます。';
+  var c=document.getElementById('quizContainer');
+  c.innerHTML=activeQuizData.map(function(q,qi){
+    return '<div class="quiz-card" id="qc'+qi+'">' +
+      '<div style="font-size:0.72rem;font-weight:700;color:var(--primary);margin-bottom:4px;">Q'+(qi+1)+' / '+activeQuizData.length+(currentChapter===0?' ［単元'+q.ch+'］':'')+' </div>' +
+      '<div class="quiz-q">'+q.q+'</div>' +
+      '<div class="quiz-opts">'+
+      q.opts.map(function(opt,oi){
+        return '<button class="quiz-opt" id="qo'+qi+'_'+oi+'" onclick="answerQuiz('+qi+','+oi+')">' +
+          '<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--primary-light);color:var(--primary);font-weight:800;font-size:0.78rem;text-align:center;line-height:22px;margin-right:8px;flex-shrink:0;">'+['A','B','C','D'][oi]+'</span>'+opt+'</button>';
+      }).join('')+
+      '</div><div class="quiz-feedback" id="qf'+qi+'"></div></div>';
+  }).join('');
+}
+function answerQuiz(qi,oi){
+  if(quizAnswered[qi]) return;
+  quizAnswered[qi]=true;
+  var q=activeQuizData[qi];
+  var opts=document.querySelectorAll('#qc'+qi+' .quiz-opt');
+  var fb=document.getElementById('qf'+qi);
+  opts.forEach(function(o){o.disabled=true;});
+  if(oi===q.ans){
+    opts[oi].classList.add('correct');
+    fb.className='quiz-feedback show ok';
+    fb.innerHTML='✅ 正解です！　'+q.exp;
+    quizCorrect++;launchConfetti(5);
+  }else{
+    opts[oi].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.className='quiz-feedback show ng';
+    fb.innerHTML='❌ 不正解です。正解は「'+['A','B','C','D'][q.ans]+'：'+q.opts[q.ans]+'」。<br>'+q.exp;
+  }
+  if(quizAnswered.every(function(v){return v;})) setTimeout(showResult,700);
+}
+function showResult(){
+  var result=document.getElementById('quizResult');
+  result.style.display='block';
+  var total=activeQuizData.length;
+  document.getElementById('quizScore').textContent=quizCorrect+' / '+total+' 問正解';
+  var pct=quizCorrect/total;
+  var msg;
+  if(pct===1) msg='🎉 パーフェクトです！完璧に理解できています！';
+  else if(pct>=0.75) msg='✨ 合格ラインです！よくできました！';
+  else if(pct>=0.5) msg='👍 もう少しです！惜しいですね。';
+  else msg='📖 もう一度学習タブに戻って復習してみましょう！';
+  document.getElementById('quizMsg').textContent=msg;
+  if(pct===1) launchConfetti(30);
+}
+function resetQuiz(){buildQuiz();}
+</script>
+</body>
+</html>
