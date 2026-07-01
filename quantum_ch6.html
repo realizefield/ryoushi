@@ -802,6 +802,8 @@ function showTab(id,e){
   document.getElementById('tab-'+id).classList.add('active');
   e.target.classList.add('active');
   if(id==='sim') updateHUP();
+  if(id==='quiz') buildQuiz();
+  if(id==='flash') fcRender();
 }
 
 // ===== INLINE QUIZ =====
@@ -979,8 +981,10 @@ function toggleFcAuto(){if(fcTimer){stopFcAuto();return;}if(fcSpeed===0)return;d
 // ===== CONFETTI =====
 function launchConfetti(n){var colors=['#e9d5ff','#60a5fa','#34d399','#f87171','#fbbf24'];for(var i=0;i<n;i++){var el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+(30+Math.random()*40)+'vw;top:20vh;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(el);setTimeout(function(e){return function(){e.remove();};}(el),2000);}}
 
-buildQuiz();
-fcRender();
+document.addEventListener('DOMContentLoaded', function(){
+  buildQuiz();
+  fcRender();
+});
 </script>
 </body>
 </html>
