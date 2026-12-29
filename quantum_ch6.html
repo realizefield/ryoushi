@@ -887,7 +887,7 @@ function updateHUP(){
   var labels=['','非常に広い','広い','やや広い','広め','中程度','やや狭い','狭め','狭い','かなり狭い','非常に狭い'];
   var dxTxt=labels[dxLevel]||'中程度';
   var dpTxt=labels[dpLevel]||'中程度';
-  document.getElementById('dxVal').textContent='Δx = '+dxTxt+'（絞り込み '+(v>=8?'強':'v>=5?中':'弱')+'）';
+  document.getElementById('dxVal').textContent='Δx = '+dxTxt+'（絞り込み '+(v>=8?'強':v>=5?'中':'弱')+'）';
 
   var result=document.getElementById('hupResult');
   var product=Math.round(dxLevel*dpLevel*10)/10;
